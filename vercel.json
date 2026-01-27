@@ -1,0 +1,22 @@
+{
+  "headers": [
+    {
+      "source": "/Suri%27s_Resume.pdf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/Suri's_Resume.pdf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        }
+      ]
+    }
+  ]
+}

@@ -74,6 +74,13 @@ const STATIC_PAGES = [
     type: "Side quests",
     slug: "side-quests",
   },
+  {
+    path: "resume",
+    title: "Suri — Resume",
+    description: "Suryansh Chauhan's resume.",
+    type: "Resume",
+    slug: "resume",
+  },
 ];
 
 const ACCENTS = ["#2a4a78", "#1f3a5f", "#6b7a93", "#5c544a"];
