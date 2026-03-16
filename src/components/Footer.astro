@@ -9,13 +9,7 @@ const year = new Date().getFullYear();
 <footer
   class="mx-auto flex w-full flex-col items-start gap-6 pt-16 pb-24 sm:flex-row sm:items-center sm:justify-between sm:gap-8"
 >
-  <div class="flex flex-col gap-3">
-    <ThemeToggle />
-    <div class="footer-links">
-      <a href="/side-quests/">Side quests</a>
-      <a href="/Suri%27s_Resume.pdf">Resume</a>
-    </div>
-  </div>
+  <ThemeToggle />
   <div class="prose mt-2">
     <span class="block">© {year} {SITE.author}</span>
     <span class="text-muted-text dark:text-dark-muted-text block text-sm">
@@ -23,15 +17,3 @@ const year = new Date().getFullYear();
     </span>
   </div>
 </footer>
-
-<style>
-  .footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.9rem;
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-</style>
