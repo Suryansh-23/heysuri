@@ -19,3 +19,9 @@ export function formatDate(
 
   return new Intl.DateTimeFormat(locale, formatOptions).format(date);
 }
+
+export function estimateReadingTime(content: string, wordsPerMinute = 220): string {
+  const words = content.trim().split(/\s+/u).filter(Boolean).length;
+  const minutes = Math.max(1, Math.round(words / wordsPerMinute));
+  return `${minutes} min read`;
+}

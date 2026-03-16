@@ -6,6 +6,15 @@ import SeoPage from "@/components/SeoPage.astro";
 ---
 
 <BaseLayout>
-  <SeoPage slot="head" title="Writing" />
+  <SeoPage
+    slot="head"
+    title="Writing | Suri"
+    description="Technical writing on DeFi infrastructure, agentic systems, mechanism design, and blockchain data engineering."
+    pageType="collection"
+    breadcrumbs={[
+      { name: "Home", path: "/" },
+      { name: "Writing", path: "/writing/" },
+    ]}
+  />
   <Posts />
 </BaseLayout>

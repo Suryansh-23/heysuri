@@ -1,19 +1,69 @@
 ---
-import { formatDate } from "@/lib/util";
+import { formatDate, estimateReadingTime } from "@/lib/util";
 
 const { post } = Astro.props;
+const postData = post.data as typeof post.data & {
+  summary?: string;
+};
+const summary = postData.summary ?? post.data.description;
+const readTime = estimateReadingTime(post.body);
+const tags = post.data.tags?.slice(0, 3) ?? [];
 ---
 
-<li>
+<li class="border-border dark:border-dark-border border-t border-[0.5px] pt-4">
   <a
     href={`/writing/${post.id}/`}
-    class="link flex w-full flex-col sm:flex-row sm:items-center sm:justify-between"
+    class="group block no-underline"
   >
-    <span>{post.data.title}</span>
-    <div
-      class="text-muted-text dark:text-dark-muted-text text-sm font-normal decoration-0"
-    >
-      {formatDate(post.data.publicationDate)}
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <h2 class="text-ink dark:text-dark-ink m-0 text-xl font-semibold">
+        <span class="link">{post.data.title}</span>
+      </h2>
+      <p
+        class="text-muted-text dark:text-dark-muted-text m-0 text-[11px] font-semibold uppercase tracking-[0.18em]"
+      >
+        {formatDate(post.data.publicationDate, {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        })}
+      </p>
+      <p
+        class="text-muted-text dark:text-dark-muted-text m-0 text-[11px] font-semibold uppercase tracking-[0.18em]"
+      >
+        {readTime}
+      </p>
     </div>
+    <p class="text-muted-text dark:text-dark-muted-text mt-2 mb-0 text-base">
+      {summary}
+    </p>
+    {
+      tags.length > 0 && (
+        <div class="mt-3 flex flex-wrap gap-2">
+          {tags.map((tag: string) => (
+            <span class="post-tag">{tag}</span>
+          ))}
+        </div>
+      )
+    }
   </a>
 </li>
+
+<style>
+  .post-tag {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-muted-text);
+    font-family: var(--font-sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 0.18rem 0.45rem;
+  }
+
+  :global(.dark) .post-tag {
+    border-color: var(--color-dark-border);
+    background: var(--color-dark-surface);
+    color: var(--color-dark-muted-text);
+  }
+</style>
