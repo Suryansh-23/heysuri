@@ -7,7 +7,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import SeoPost from "@/components/SeoPost.astro";
 import ShareButton from "@/components/ShareButton.astro";
 
-import { formatDate } from "@/lib/util";
+import { estimateReadingTime, formatDate } from "@/lib/util";
 
 interface Props {
   entry: CollectionEntry<"notes">;
@@ -22,7 +22,35 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const noteData = entry.data as typeof entry.data & {
+  updatedDate?: Date;
+  summary?: string;
+  takeaways?: string[];
+  references?: Array<{ label: string; href: string }>;
+  relatedProjects?: string[];
+};
+const { Content, headings } = await render(entry);
+const readingTime = estimateReadingTime(entry.body ?? "");
+const allProjects = await getCollection("projects");
+const allNotes = await getCollection("notes");
+const tableOfContents = headings.filter((heading) => heading.depth <= 3);
+const relatedProjects = allProjects.filter((project) =>
+  noteData.relatedProjects?.includes(project.id),
+);
+const relatedWriting = allNotes
+  .filter((post) => post.id !== entry.id)
+  .map((post) => {
+    const sharedTags = (post.data.tags ?? []).filter((tag) =>
+      entry.data.tags?.includes(tag),
+    ).length;
+    return { post, sharedTags };
+  })
+  .filter(({ sharedTags }) => sharedTags > 0)
+  .sort((a, b) => b.sharedTags - a.sharedTags)
+  .slice(0, 2)
+  .map(({ post }) => post);
+const summary = noteData.summary ?? entry.data.description;
+const takeaways = noteData.takeaways ?? [];
 ---
 
 <BaseLayout>
@@ -48,18 +76,107 @@ const { Content } = await render(entry);
     >
       {entry.data.title}
     </h1>
-    <div class="mt-3 flex flex-wrap items-center gap-3">
-      <p
-        class="text-muted-text dark:text-dark-muted-text m-0 flex items-center leading-none self-stretch"
-      >
-        {formatDate(entry.data.publicationDate)}
+    <div class="article-summary">
+      <p class="m-0">{summary}</p>
+    </div>
+    <div class="article-meta mt-4 flex flex-wrap items-center gap-3">
+      <p class="article-meta__item m-0">
+        Published {formatDate(entry.data.publicationDate)}
       </p>
+      {
+        noteData.updatedDate && (
+          <p class="article-meta__item m-0">
+            Updated {formatDate(noteData.updatedDate)}
+          </p>
+        )
+      }
+      <p class="article-meta__item m-0">{readingTime}</p>
       <ShareButton class="ml-auto" />
     </div>
+    {
+      (tableOfContents.length > 0 || takeaways.length > 0) && (
+        <section class="article-overview">
+          {takeaways.length > 0 && (
+            <div class="article-panel">
+              <p class="article-panel__eyebrow">Key takeaways</p>
+              <ul class="article-panel__list">
+                {takeaways.map((takeaway) => (
+                  <li>{takeaway}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {tableOfContents.length > 0 && (
+            <nav class="article-panel" aria-label="Table of contents">
+              <p class="article-panel__eyebrow">On this page</p>
+              <ol class="article-panel__list">
+                {tableOfContents.map((heading) => (
+                  <li class:list={[`depth-${heading.depth}`]}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+        </section>
+      )
+    }
     <hr class="border-border dark:border-dark-border my-12 border-[0.5px]" />
     <div class="note-content prose mx-auto">
       <Content />
     </div>
+    {
+      noteData.references && noteData.references.length > 0 && (
+        <section class="article-footer-block prose">
+          <p class="article-footer-block__eyebrow">References</p>
+          <ul>
+            {noteData.references.map((reference) => (
+              <li>
+                <a href={reference.href}>{reference.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    <section class="article-footer-block prose">
+      <p class="article-footer-block__eyebrow">Author context</p>
+      <p>
+        I write from the perspective of someone building production-facing Web3
+        systems across smart contracts, analytics pipelines, DeFi tooling, and
+        agentic infrastructure.
+      </p>
+    </section>
+    {
+      (relatedProjects.length > 0 || relatedWriting.length > 0) && (
+        <section class="article-related">
+          {relatedProjects.length > 0 && (
+            <div class="article-panel">
+              <p class="article-panel__eyebrow">Related projects</p>
+              <ul class="article-panel__list">
+                {relatedProjects.map((project) => (
+                  <li>
+                    <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {relatedWriting.length > 0 && (
+            <div class="article-panel">
+              <p class="article-panel__eyebrow">Related reading</p>
+              <ul class="article-panel__list">
+                {relatedWriting.map((post) => (
+                  <li>
+                    <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )
+    }
     <div class="mt-16 flex items-center justify-end">
       <ShareButton />
     </div>
@@ -79,6 +196,74 @@ const { Content } = await render(entry);
 
     :global(.dark) .note-cover-caption {
       color: var(--color-dark-muted-text);
+    }
+
+    .article-summary,
+    .article-panel,
+    .article-footer-block {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      padding: 1rem 1.1rem;
+    }
+
+    .article-summary {
+      margin-top: 1.25rem;
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: var(--color-muted-text);
+    }
+
+    .article-meta__item,
+    .article-panel__eyebrow,
+    .article-footer-block__eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-muted-text);
+    }
+
+    .article-overview,
+    .article-related {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .article-panel__list {
+      margin: 0.75rem 0 0;
+      padding-left: 1.15rem;
+      color: var(--color-ink);
+    }
+
+    .article-panel__list li + li {
+      margin-top: 0.45rem;
+    }
+
+    .article-panel__list :global(.depth-3) {
+      margin-left: 0.8rem;
+    }
+
+    .article-footer-block {
+      margin-top: 2rem;
+    }
+
+    :global(.dark) .article-summary,
+    :global(.dark) .article-panel,
+    :global(.dark) .article-footer-block {
+      border-color: var(--color-dark-border);
+      background: var(--color-dark-surface);
+    }
+
+    :global(.dark) .article-summary,
+    :global(.dark) .article-meta__item,
+    :global(.dark) .article-panel__eyebrow,
+    :global(.dark) .article-footer-block__eyebrow {
+      color: var(--color-dark-muted-text);
+    }
+
+    :global(.dark) .article-panel__list {
+      color: var(--color-dark-ink);
     }
 
     .note-content :global(.mermaid) {
@@ -223,6 +408,13 @@ const { Content } = await render(entry);
         transition: none;
       }
     }
+
+    @media (min-width: 48rem) {
+      .article-overview,
+      .article-related {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
   </style>
 
   <script>
@@ -317,18 +509,7 @@ const { Content } = await render(entry);
           await navigator.clipboard.writeText(text);
           return true;
         }
-
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "absolute";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
-        const succeeded = document.execCommand("copy");
-        document.body.removeChild(textarea);
-        return succeeded;
+        return false;
       };
 
       const fallbackPrompt = (text: string) => {
