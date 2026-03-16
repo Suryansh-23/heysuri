@@ -1,8 +1,8 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import SeoPage from "@/components/SeoPage.astro";
-import { getCollection } from "astro:content";
 import ExternalLink from "@/components/ExternalLink.astro";
+import SeoPage from "@/components/SeoPage.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
 
 const allJobs: any[] = await getCollection("work" as any);
 
@@ -48,9 +48,13 @@ const jobs = allJobs.sort((a, b) => {
           <div class="prose">
             <h2 class="m-0 text-lg font-bold">
               {job.data.role} —
-              <ExternalLink href={job.data.href} newTab>
-                {job.data.company}
-              </ExternalLink>
+              {job.data.href ? (
+                <ExternalLink href={job.data.href} newTab>
+                  {job.data.company}
+                </ExternalLink>
+              ) : (
+                job.data.company
+              )}
             </h2>
             <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
               {job.data.start} – {job.data.end}

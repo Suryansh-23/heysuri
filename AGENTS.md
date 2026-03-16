@@ -44,7 +44,7 @@
 
 - `astro.config.mjs` sets `site` (via `SITE_URL` or fallback), `trailingSlash: "always"`, and `build.format: "directory"`.
 - Vite build outputs hashed asset filenames.
-- `vercel.json` pins `Content-Type: text/html` for `/Suri%27s_Resume.pdf` so OG scrapers can read meta tags even with a `.pdf` URL.
+- `vercel.json` pins `Content-Type: text/html` for `/Suri_Resume.pdf` so OG scrapers can read meta tags even with a `.pdf` URL.
 
 ## Data and schema
 
@@ -53,7 +53,7 @@
 - Resume-based project references live in `Suryansh_Chauhan_Resume.pdf` (use for cross-checking project names/blurb only; avoid copying personal details).
 - GitHub repo descriptions are the primary source for project blurbs and links; see `https://github.com/Suryansh-23?tab=repositories&type=source` for canonical repo names.
 - Projects support an optional `rank` field in frontmatter; lower numbers float to the top of `/projects/` for wow-factor ordering.
-- Resume route is `/Suri%27s_Resume.pdf` (encoded apostrophe) implemented as an endpoint (`src/pages/Suri's_Resume.pdf.ts`) so trailingSlash does not append `/`. It serves OG meta + a fast redirect to `/Suri_Resume.pdf` in `public/` (root path, no `/resume/` segment).
+- Resume route is `/Suri_Resume.pdf` (encoded apostrophe) implemented as an endpoint (`src/pages/Suri's_Resume.pdf.ts`) so trailingSlash does not append `/`. It serves OG meta + a fast redirect to `/Suri_Resume.pdf` in `public/` (root path, no `/resume/` segment).
 
 ## Integrations
 

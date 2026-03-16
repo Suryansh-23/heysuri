@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/Suri%27s_Resume.pdf",
+      "source": "/Suri_Resume.pdf",
       "headers": [
         {
           "key": "Content-Type",
@@ -10,7 +10,7 @@
       ]
     },
     {
-      "source": "/Suri's_Resume.pdf",
+      "source": "/Suri_Resume.pdf",
       "headers": [
         {
           "key": "Content-Type",
