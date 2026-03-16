@@ -10,132 +10,49 @@ const projects = (await getCollection("projects")).sort((a, b) => {
 ---
 
 <section class="py-3">
-  <div class="prose mb-6">
+  <div class="prose">
     <h1 class="m-0">Projects</h1>
-    <p>
-      A running set of work across DeFi, onchain data, cross-chain tooling, and
-      agentic systems. The titles now open into on-site case studies, but the
-      page stays intentionally text-first.
-    </p>
   </div>
 
-  <div class="toolbox-panel">
-    <div class="toolbox-header">Toolbox</div>
-    <div class="toolbox-grid">
-      <div class="prose">
-        <h3 class="m-0 text-base">Languages</h3>
-        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
-          JS/TS, Solidity, Go, Rust, Python
-        </p>
-      </div>
-      <div class="prose">
-        <h3 class="m-0 text-base">Frontend</h3>
-        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
-          React, Next.js, Tailwind CSS, Figma
-        </p>
-      </div>
-      <div class="prose">
-        <h3 class="m-0 text-base">Smart contracts & Web3</h3>
-        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
-          Viem, Ethers, Chainlink, EigenLayer
-        </p>
-      </div>
-      <div class="prose">
-        <h3 class="m-0 text-base">Data & infra</h3>
-        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
-          TheGraph/Substreams, RabbitMQ
-        </p>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid list-none gap-6 p-0 pt-10">
+  <div class="projects-list">
     {
       projects.map((project) => (
-        <div class="prose">
-          <h2 class="m-0 text-lg font-bold">
-            <a href={`/projects/${project.id}/`}>{project.data.title}</a>
-          </h2>
-          <p class="text-muted-text dark:text-dark-muted-text mt-1 mb-0 text-sm">
-            {[project.data.year, project.data.status].filter(Boolean).join(" · ")}
+        <article class="project-entry prose">
+          <h2 class="project-entry__title">{project.data.title}</h2>
+          <p class="project-entry__description">
+            {project.data.summary ?? project.data.description}
           </p>
-          <p class="m-0">{project.data.summary ?? project.data.description}</p>
-          <p class="text-sm">
-            <a href={`/projects/${project.id}/`}>Case study</a>
-            {
-              project.data.showcase && (
-                <>
-                  {" · "}
-                  <a
-                    href={project.data.showcase}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    ETHGlobal
-                  </a>
-                </>
-              )
-            }
-            {
-              project.data.repo && (
-                <>
-                  {" · "}
-                  <a href={project.data.repo} target="_blank" rel="noopener noreferrer">
-                    Repo
-                  </a>
-                </>
-              )
-            }
-            {
-              project.data.demo && (
-                <>
-                  {" · "}
-                  <a href={project.data.demo} target="_blank" rel="noopener noreferrer">
-                    Demo
-                  </a>
-                </>
-              )
-            }
-          </p>
-        </div>
+        </article>
       ))
     }
   </div>
 </section>
 
 <style>
-  .toolbox-panel {
-    border-top: 1px solid var(--color-border);
-    border-bottom: 1px solid var(--color-border);
-    padding: clamp(1rem, 2vw, 1.5rem) 0;
-    background: transparent;
+  .projects-list {
+    margin-top: 2.25rem;
   }
 
-  :global(.dark) .toolbox-panel {
-    border-color: var(--color-dark-border);
+  .project-entry + .project-entry {
+    margin-top: 2.9rem;
   }
 
-  .toolbox-header {
-    font-family: var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-    font-size: 0.7rem;
+  .project-entry__title {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 2.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .project-entry__description {
+    margin: 0.45rem 0 0;
+    max-width: 46rem;
+    font-size: clamp(1.3rem, 2.6vw, 1.65rem);
+    line-height: 1.38;
     color: var(--color-muted-text);
-    margin-bottom: 0.85rem;
   }
 
-  :global(.dark) .toolbox-header {
+  :global(.dark) .project-entry__description {
     color: var(--color-dark-muted-text);
-  }
-
-  .toolbox-grid {
-    display: grid;
-    gap: 1rem;
-  }
-
-  @media (min-width: 40rem) {
-    .toolbox-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 </style>

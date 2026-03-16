@@ -15,6 +15,7 @@ const projects = (await getCollection("projects"))
   })
   .map((project) => ({
     name: project.data.title,
+    description: project.data.summary ?? project.data.description,
     url: `https://heysuri.xyz/projects/${project.id}/`,
   }));
 ---
@@ -23,7 +24,7 @@ const projects = (await getCollection("projects"))
   <SeoPage
     slot="head"
     title="Projects | Suri"
-    description="Case studies across DeFi infrastructure, blockchain data systems, cross-chain tooling, and agentic products."
+    description="Projects across DeFi infrastructure, blockchain data systems, cross-chain tooling, and agentic products."
     pageType="collection"
     breadcrumbs={[
       { name: "Home", path: "/" },

@@ -111,7 +111,9 @@ export function buildCollectionPageSchema(input: {
   };
 }
 
-export function buildItemListSchema<T extends { name: string; url: string }>(
+export function buildItemListSchema<
+  T extends { name: string; url: string; description?: string },
+>(
   url: string,
   items: T[],
 ): SeoSchema {
@@ -123,6 +125,7 @@ export function buildItemListSchema<T extends { name: string; url: string }>(
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
+      description: item.description,
       url: item.url,
     })),
   };
