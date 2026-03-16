@@ -1,35 +1,72 @@
-<section class="prose">
-  <h1 class="m-0">Hi! I'm Suri.</h1>
-  <p>
-    I love building cool things and meeting other people who build things. I
-    work across smart contracts, data pipelines, and frontends to ship crypto
-    apps. Apart from over-engineering problems, I also dabble in research,
-    design and other creative arts like music & drawing.
+<section class="intro prose">
+  <p class="intro__eyebrow">Suryansh Chauhan / Suri</p>
+  <h1 class="m-0">
+    Web3 full-stack engineer building DeFi infrastructure, agentic systems, and
+    blockchain data products.
+  </h1>
+  <p class="intro__lead">
+    I build execution systems, analytics pipelines, and product-facing tools for
+    teams working on DeFi, onchain data, and protocol-heavy products. Most of my
+    work sits at the boundary between mechanism design, backend systems, smart
+    contracts, and usable interfaces.
   </p>
 
-  <h2 class="mt-6 mb-2 text-lg font-bold">
-    If you're here, you might be looking for ~
-  </h2>
-  <ul>
-    <li><a href="/work/">Past work</a></li>
-    <li><a href="/projects/">Projects</a></li>
-    <li><a href="/writing/">Writing</a></li>
-    <li><a href="/hello/">Say Hello</a></li>
-  </ul>
+  <div class="intro__grid">
+    <div>
+      <h2 class="mt-0 mb-2 text-lg font-bold">Best entry points</h2>
+      <ul>
+        <li><a href="/projects/">Selected project case studies</a></li>
+        <li><a href="/writing/">Technical writing and breakdowns</a></li>
+        <li><a href="/work/">Work and shipped systems</a></li>
+        <li><a href="/hello/">Profile and contact</a></li>
+      </ul>
+    </div>
 
-  <h2 class="mt-6 mb-2 text-lg font-bold">
-    Right now my Research & Interests lie in ~
-  </h2>
-  <ul>
-    <li>DeFi mechanism design and risk analytics</li>
-    <li>Intent-based agents, oracles, and market microstructure</li>
-    <li>Distributed systems, consensus, zero-knowledge and cryptography</li>
-    <!-- <li>Chain abstraction, Substreams/TheGraph, and on‑chain data infra</li> -->
-  </ul>
+    <div>
+      <h2 class="mt-0 mb-2 text-lg font-bold">Focus areas</h2>
+      <ul>
+        <li>DeFi infrastructure and market microstructure</li>
+        <li>Intent-based products, agents, and protocol automation</li>
+        <li>Onchain analytics, indexing, and data systems</li>
+        <li>Mechanism design, risk tooling, and execution architecture</li>
+      </ul>
+    </div>
+  </div>
 
   <p class="m-0">
-    If you're nearby or working on similar problems, I'd love to chat—reach out
-    by
+    If you are building in these areas and need someone who can move between
+    protocol logic, data systems, and product surfaces, reach out by
     <a href="mailto:heysuri@proton.me">email</a>.
   </p>
 </section>
+
+<style>
+  .intro__eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted-text);
+  }
+
+  .intro__lead {
+    font-size: 1.08rem;
+  }
+
+  .intro__grid {
+    display: grid;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  :global(.dark) .intro__eyebrow {
+    color: var(--color-dark-muted-text);
+  }
+
+  @media (min-width: 48rem) {
+    .intro__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

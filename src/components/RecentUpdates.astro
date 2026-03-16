@@ -76,7 +76,7 @@ const hasToasts = toastItems.length > 0;
     >
       <div class="recent-toast-header text-muted-text dark:text-dark-muted-text flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase">
         <span class="recent-toast-indicator" aria-hidden="true" />
-        Recent Works
+        Recent Writing
       </div>
       <div
         class="recent-toast-stack mt-2 flex flex-col"
@@ -90,10 +90,7 @@ const hasToasts = toastItems.length > 0;
             style={`--toast-delay:${index * 0.12}s`}
             data-toast
           >
-            <a
-              href={item.href}
-              class="recent-toast-link"
-            >
+            <a href={item.href} class="recent-toast-link">
               <span class="toast-dot" aria-hidden="true" />
               <div class="min-w-0">
                 <p class="text-muted-text dark:text-dark-muted-text text-[10px] font-semibold tracking-[0.18em] uppercase">
