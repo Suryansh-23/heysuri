@@ -6,6 +6,8 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import rehypeLinkMentions from "./src/lib/rehypeLinkMentions.mjs";
 
+const DEFAULT_SITE_URL = "https://heysuri.xyz";
+
 // https://astro.build/config
 const normalizeUrl = (value) => {
   if (!value) return null;
@@ -22,7 +24,10 @@ const siteUrl =
   (process.env.VERCEL_ENV === "production" &&
     normalizeUrl(productionHost || vercelUrl)) ||
   normalizeUrl(vercelUrl) ||
-  "http://localhost:4321";
+  DEFAULT_SITE_URL;
+
+const shouldIndexPath = (pathname) =>
+  !pathname.startsWith("/notes/") && pathname !== "/side-quests/";
 
 const markdownConfig = {
   shikiConfig: {
@@ -33,7 +38,15 @@ const markdownConfig = {
 };
 
 export default defineConfig({
-  integrations: [mdx({ extendMarkdownConfig: true }), sitemap()],
+  integrations: [
+    mdx({ extendMarkdownConfig: true }),
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return shouldIndexPath(pathname);
+      },
+    }),
+  ],
   markdown: markdownConfig,
   site: siteUrl,
   trailingSlash: "always",
