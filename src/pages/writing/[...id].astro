@@ -26,7 +26,6 @@ const noteData = entry.data as typeof entry.data & {
   updatedDate?: Date;
   summary?: string;
   takeaways?: string[];
-  references?: Array<{ label: string; href: string }>;
   relatedProjects?: string[];
 };
 const { Content, headings } = await render(entry);
@@ -130,26 +129,6 @@ const takeaways = noteData.takeaways ?? [];
     </div>
 
     <div class="prose mt-10">
-      {noteData.references && noteData.references.length > 0 && (
-        <>
-          <h2>References</h2>
-          <ul>
-            {noteData.references.map((reference) => (
-              <li>
-                <a href={reference.href}>{reference.label}</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      <h2>Author context</h2>
-      <p>
-        I write from the perspective of someone building production-facing Web3
-        systems across smart contracts, analytics pipelines, DeFi tooling, and
-        agentic infrastructure.
-      </p>
-
       {relatedProjects.length > 0 && (
         <>
           <h2>Related projects</h2>

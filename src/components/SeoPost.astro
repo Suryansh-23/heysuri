@@ -4,7 +4,6 @@ import { SITE, SOCIAL_LINKS } from "@/siteConfig";
 import {
   buildBlogPostingSchema,
   buildBreadcrumbSchema,
-  buildFaqSchema,
   buildPersonSchema,
   getTwitterHandle,
   serializeSchemas,
@@ -31,7 +30,6 @@ const {
 const post = entry;
 const postData = post.data as typeof post.data & {
   updatedDate?: Date;
-  faq?: Array<{ question: string; answer: string }>;
 };
 
 const postTitle = post.data.title || SITE.title;
@@ -47,7 +45,6 @@ const authorProfile = SOCIAL_LINKS.twitter?.href ?? SITE.href;
 const twitterHandle = getTwitterHandle(SOCIAL_LINKS.twitter?.href);
 const publishedTime = post.data.publicationDate.toISOString();
 const updatedTime = postData.updatedDate?.toISOString() ?? publishedTime;
-const faqSchema = buildFaqSchema(postData.faq ?? []);
 const defaultSchemas = [
   buildBlogPostingSchema({
     title: postTitle,
@@ -67,7 +64,6 @@ const defaultSchemas = [
     ],
   ),
   buildPersonSchema(),
-  faqSchema,
 ].filter(Boolean) as SeoSchema[];
 const serializedSchemas = serializeSchemas([...defaultSchemas, ...schemas]);
 const robots = noindex ? "noindex, follow" : "index, follow";
