@@ -16,10 +16,17 @@ import { NAV_LINKS, SITE } from "@/siteConfig.ts";
         Object.keys(NAV_LINKS)
           .filter((navItemKey) => navItemKey !== "sidequests")
           .map((navItemKey) => {
+            const navItem = NAV_LINKS[navItemKey];
+            const isResume = navItemKey === "resume";
             return (
               <li>
-                <a href={NAV_LINKS[navItemKey].path} class="prose">
-                  {NAV_LINKS[navItemKey].label}
+                <a
+                  href={navItem.path}
+                  class="prose"
+                  target={isResume ? "_blank" : undefined}
+                  rel={isResume ? "noopener noreferrer" : undefined}
+                >
+                  {navItem.label}
                 </a>
               </li>
             );
