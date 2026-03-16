@@ -50,6 +50,10 @@ export const NAV_LINKS: NavigationLinks = {
     path: "/hello/",
     label: "Say hello",
   },
+  resume: {
+    path: "/Suri_Resume.pdf",
+    label: "Resume",
+  },
   sidequests: {
     path: "/side-quests/",
     label: "Side quests",
