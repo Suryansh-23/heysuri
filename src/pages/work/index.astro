@@ -24,17 +24,32 @@ const jobs = allJobs.sort((a, b) => {
 ---
 
 <BaseLayout>
-  <SeoPage slot="head" title="Work" />
+  <SeoPage
+    slot="head"
+    title="Work | Suri"
+    description="Roles and shipped systems across DeFi infrastructure, blockchain analytics, and full-stack Web3 engineering."
+    pageType="collection"
+    breadcrumbs={[
+      { name: "Home", path: "/" },
+      { name: "Work", path: "/work/" },
+    ]}
+  />
   <section class="py-3">
-    <h2
-      class="text-muted-text dark:text-dark-muted-text mb-3 text-lg font-bold"
-    >
-      Work Experience
-    </h2>
+    <div class="prose mb-6">
+      <p class="work-eyebrow">Work</p>
+      <h1 class="m-0">
+        Work across DeFi systems, analytics, and product engineering
+      </h1>
+      <p>
+        The common thread across these roles is building technical systems that
+        need to be useful in practice: analytics pipelines, protocol-facing
+        services, and product surfaces for DeFi and onchain applications.
+      </p>
+    </div>
     <div class="grid list-none gap-6 p-0">
       {
         jobs.map((job: any) => (
-          <div class="prose">
+          <div class="prose job-entry">
             <h3 class="m-0">
               {job.data.role} — {job.data.company}
             </h3>
@@ -42,6 +57,17 @@ const jobs = allJobs.sort((a, b) => {
               {job.data.start} – {job.data.end}
             </p>
             <p class="m-0">{job.data.description}</p>
+            {job.data.href && (
+              <p class="m-0 text-sm">
+                <a
+                  href={job.data.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Company site
+                </a>
+              </p>
+            )}
             {job.data?.highlights && (
               <ul class="mt-2">
                 {job.data.highlights.map((h: string) => (
@@ -55,3 +81,27 @@ const jobs = allJobs.sort((a, b) => {
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .work-eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted-text);
+  }
+
+  .job-entry {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1rem;
+  }
+
+  :global(.dark) .work-eyebrow {
+    color: var(--color-dark-muted-text);
+  }
+
+  :global(.dark) .job-entry {
+    border-color: var(--color-dark-border);
+  }
+</style>
