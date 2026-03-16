@@ -30,12 +30,8 @@ const noteData = entry.data as typeof entry.data & {
 };
 const { Content, headings } = await render(entry);
 const readingTime = estimateReadingTime(entry.body ?? "");
-const allProjects = await getCollection("projects");
 const allNotes = await getCollection("notes");
 const tableOfContents = headings.filter((heading) => heading.depth <= 3);
-const relatedProjects = allProjects.filter((project) =>
-  noteData.relatedProjects?.includes(project.id),
-);
 const relatedWriting = allNotes
   .filter((post) => post.id !== entry.id)
   .map((post) => {
@@ -49,7 +45,6 @@ const relatedWriting = allNotes
   .slice(0, 2)
   .map(({ post }) => post);
 const summary = noteData.summary ?? entry.data.description;
-const takeaways = noteData.takeaways ?? [];
 ---
 
 <BaseLayout>
@@ -98,17 +93,6 @@ const takeaways = noteData.takeaways ?? [];
     </div>
 
     <div class="prose mt-8">
-      {takeaways.length > 0 && (
-        <>
-          <h2>Key takeaways</h2>
-          <ul>
-            {takeaways.map((takeaway) => (
-              <li>{takeaway}</li>
-            ))}
-          </ul>
-        </>
-      )}
-
       {tableOfContents.length > 0 && (
         <>
           <h2>On this page</h2>
@@ -129,19 +113,6 @@ const takeaways = noteData.takeaways ?? [];
     </div>
 
     <div class="prose mt-10">
-      {relatedProjects.length > 0 && (
-        <>
-          <h2>Related projects</h2>
-          <ul>
-            {relatedProjects.map((project) => (
-              <li>
-                <a href={`/projects/${project.id}/`}>{project.data.title}</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
       {relatedWriting.length > 0 && (
         <>
           <h2>Related reading</h2>
