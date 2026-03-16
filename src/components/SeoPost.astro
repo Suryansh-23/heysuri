@@ -6,6 +6,7 @@ import {
   buildBreadcrumbSchema,
   buildFaqSchema,
   buildPersonSchema,
+  getTwitterHandle,
   serializeSchemas,
   type BreadcrumbItem,
   type SeoSchema,
@@ -43,17 +44,7 @@ const ogLocale = SITE.locale.replace(/-/g, "_");
 const facebookAppId =
   import.meta.env.FB_APP_ID ?? import.meta.env.PUBLIC_FB_APP_ID ?? null;
 const authorProfile = SOCIAL_LINKS.twitter?.href ?? SITE.href;
-const twitterHandle = (() => {
-  const twitterUrl = SOCIAL_LINKS.twitter?.href;
-  if (!twitterUrl) return null;
-  try {
-    const url = new URL(twitterUrl);
-    const handle = url.pathname.split("/").filter(Boolean)[0];
-    return handle ? `@${handle}` : null;
-  } catch {
-    return null;
-  }
-})();
+const twitterHandle = getTwitterHandle(SOCIAL_LINKS.twitter?.href);
 const publishedTime = post.data.publicationDate.toISOString();
 const updatedTime = postData.updatedDate?.toISOString() ?? publishedTime;
 const faqSchema = buildFaqSchema(postData.faq ?? []);
@@ -79,12 +70,13 @@ const defaultSchemas = [
   faqSchema,
 ].filter(Boolean) as SeoSchema[];
 const serializedSchemas = serializeSchemas([...defaultSchemas, ...schemas]);
-const robots = noindex ? "noindex, nofollow" : "index, follow";
+const robots = noindex ? "noindex, follow" : "index, follow";
 ---
 
 <title>{`${postTitle} | ${SITE.title}`}</title>
 <meta name="title" content={`${postTitle} | ${SITE.title}`} />
 <meta name="description" content={postDescription} />
+<meta name="author" content={SITE.fullName} />
 <meta name="robots" content={robots} />
 <link rel="canonical" href={canonicalUrl} />
 

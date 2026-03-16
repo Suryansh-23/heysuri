@@ -30,17 +30,35 @@ export function serializeSchemas(schemas: SeoSchema[] = []): string[] {
     .map((schema) => JSON.stringify(schema, null, 2).replace(/</g, "\\u003c"));
 }
 
+export function getTwitterHandle(url?: string): string | null {
+  if (!url) return null;
+
+  try {
+    const parsed = new URL(url);
+    const handle = parsed.pathname.split("/").filter(Boolean)[0];
+    return handle ? `@${handle}` : null;
+  } catch {
+    return null;
+  }
+}
+
 export function buildPersonSchema(): SeoSchema {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     "@id": PERSON_ID,
-    name: SITE.author,
+    name: SITE.fullName,
+    alternateName: SITE.author,
     url: SITE.href,
     description: SITE.description,
+    email: SITE.email,
     jobTitle: SITE.profession,
     knowsAbout: SITE.keywords,
     sameAs: SITE.sameAs,
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: SITE.location,
+    },
   };
 }
 
@@ -50,6 +68,7 @@ export function buildWebSiteSchema(): SeoSchema {
     "@type": "WebSite",
     "@id": WEBSITE_ID,
     name: SITE.title,
+    alternateName: SITE.fullName,
     description: SITE.description,
     url: SITE.href,
     publisher: buildSiteReference(PERSON_ID),

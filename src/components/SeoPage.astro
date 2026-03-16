@@ -2,9 +2,11 @@
 import { SITE, SOCIAL_LINKS } from "@/siteConfig.ts";
 import {
   buildCollectionPageSchema,
+  buildBreadcrumbSchema,
   buildProfilePageSchema,
-  buildWebSiteSchema,
   buildPersonSchema,
+  buildWebSiteSchema,
+  getTwitterHandle,
   serializeSchemas,
   type BreadcrumbItem,
   type SeoSchema,
@@ -32,6 +34,7 @@ const {
   imagePath,
   imageAlt,
   pageType = "page",
+  breadcrumbs = [],
   schemas = [],
 } = Astro.props as Props;
 
@@ -49,18 +52,8 @@ const ogHeight = 630;
 const ogLocale = SITE.locale.replace(/-/g, "_");
 const facebookAppId =
   import.meta.env.FB_APP_ID ?? import.meta.env.PUBLIC_FB_APP_ID ?? null;
-const twitterHandle = (() => {
-  const twitterUrl = SOCIAL_LINKS.twitter?.href;
-  if (!twitterUrl) return null;
-  try {
-    const url = new URL(twitterUrl);
-    const handle = url.pathname.split("/").filter(Boolean)[0];
-    return handle ? `@${handle}` : null;
-  } catch {
-    return null;
-  }
-})();
-const robots = noindex ? "noindex, nofollow" : "index, follow";
+const twitterHandle = getTwitterHandle(SOCIAL_LINKS.twitter?.href);
+const robots = noindex ? "noindex, follow" : "index, follow";
 const defaultSchemas = (() => {
   if (canonicalUrl.pathname === "/") {
     return [buildWebSiteSchema(), buildPersonSchema()];
@@ -90,12 +83,21 @@ const defaultSchemas = (() => {
 
   return [buildPersonSchema()];
 })();
-const serializedSchemas = serializeSchemas([...defaultSchemas, ...schemas]);
+const allSchemas = [...defaultSchemas];
+
+if (breadcrumbs.length > 0) {
+  allSchemas.push(buildBreadcrumbSchema(breadcrumbs));
+}
+
+allSchemas.push(...schemas);
+
+const serializedSchemas = serializeSchemas(allSchemas);
 ---
 
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
+<meta name="author" content={SITE.fullName} />
 <meta name="robots" content={robots} />
 <link rel="canonical" href={canonicalUrl} />
 

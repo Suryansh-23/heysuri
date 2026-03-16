@@ -8,10 +8,15 @@ export const SITE: SiteConfiguration = {
   title: "Suri",
   description:
     "Web3 full-stack engineer building DeFi infrastructure, agentic systems, blockchain data tooling, and mechanism-design-heavy products.",
-  href: import.meta.env.SITE ?? "https://heysuri.xyz",
+  href: "https://heysuri.xyz",
   author: "Suri",
+  fullName: "Suryansh Chauhan",
+  email: "heysuri@proton.me",
   locale: "en-IN",
   profession: "Web3 Full-Stack Engineer",
+  tagline:
+    "DeFi infrastructure, agentic systems, blockchain data tooling, and mechanism-design-heavy products.",
+  location: "India",
   keywords: [
     "DeFi infrastructure",
     "agentic systems",

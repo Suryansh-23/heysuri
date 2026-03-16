@@ -3,8 +3,12 @@ export type SiteConfiguration = {
   description: string;
   href: string;
   author: string;
+  fullName: string;
+  email: string;
   locale: string;
   profession: string;
+  tagline: string;
+  location: string;
   keywords: string[];
   sameAs: string[];
 };
