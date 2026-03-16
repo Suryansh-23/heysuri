@@ -7,6 +7,7 @@ year: "2025"
 rank: 2
 href: https://github.com/Suryansh-23/autonome
 repo: https://github.com/Suryansh-23/autonome
+showcase: https://ethglobal.com/showcase/autonome-d8cxe
 status: Hackathon project
 role: Product engineering and full-stack integration
 stack:
