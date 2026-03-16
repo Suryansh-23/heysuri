@@ -63,6 +63,20 @@ const projects = (await getCollection("projects")).sort((a, b) => {
           <p class="text-sm">
             <a href={`/projects/${project.id}/`}>Case study</a>
             {
+              project.data.showcase && (
+                <>
+                  {" · "}
+                  <a
+                    href={project.data.showcase}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    ETHGlobal
+                  </a>
+                </>
+              )
+            }
+            {
               project.data.repo && (
                 <>
                   {" · "}

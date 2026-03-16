@@ -130,6 +130,13 @@ const schema = buildSoftwareSourceCodeSchema({
       <>
         <h2>Links</h2>
         <ul>
+          {project.showcase && (
+            <li>
+              <a href={project.showcase} target="_blank" rel="noopener noreferrer">
+                ETHGlobal showcase
+              </a>
+            </li>
+          )}
           {repoUrl && (
             <li>
               <a href={repoUrl} target="_blank" rel="noopener noreferrer">

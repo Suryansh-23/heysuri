@@ -7,6 +7,7 @@ year: "2024"
 rank: 3
 href: https://github.com/Suryansh-23/degenOS
 repo: https://github.com/Suryansh-23/degenOS
+showcase: https://ethglobal.com/showcase/degenos-i529f
 status: Prototype
 role: Systems design and product engineering
 stack:

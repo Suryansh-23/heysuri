@@ -7,6 +7,7 @@ year: "2025"
 rank: 1
 href: https://github.com/Suryansh-23/p.a.t
 repo: https://github.com/Suryansh-23/p.a.t
+showcase: https://ethglobal.com/showcase/p-a-t-s0c42
 status: Prototype
 role: Product architecture, smart contracts, and execution design
 stack:

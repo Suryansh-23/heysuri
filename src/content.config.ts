@@ -52,6 +52,7 @@ const projects = defineCollection({
       href: z.string().url().optional(),
       repo: z.string().url().optional(),
       demo: z.string().url().optional(),
+      showcase: z.string().url().optional(),
       status: z.string().optional(),
       role: z.string().optional(),
       stack: z.array(z.string()).optional(),
