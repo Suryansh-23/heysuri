@@ -4,6 +4,9 @@ export type SiteConfiguration = {
   href: string;
   author: string;
   locale: string;
+  profession: string;
+  keywords: string[];
+  sameAs: string[];
 };
 
 export type NavigationLinks = {

@@ -7,10 +7,25 @@ import type {
 export const SITE: SiteConfiguration = {
   title: "Suri",
   description:
-    "Web3 Full-Stack Developer building DeFi simulators, blockchain data infra, and intent-based dApps.",
-  href: import.meta.env.SITE ?? "http://localhost:4321",
+    "Web3 full-stack engineer building DeFi infrastructure, agentic systems, blockchain data tooling, and mechanism-design-heavy products.",
+  href: import.meta.env.SITE ?? "https://heysuri.xyz",
   author: "Suri",
   locale: "en-IN",
+  profession: "Web3 Full-Stack Engineer",
+  keywords: [
+    "DeFi infrastructure",
+    "agentic systems",
+    "blockchain data infrastructure",
+    "smart contracts",
+    "mechanism design",
+    "onchain analytics",
+    "full-stack engineering",
+  ],
+  sameAs: [
+    "https://github.com/Suryansh-23",
+    "https://x.com/SuriPuri23",
+    "https://t.me/suripuri23",
+  ],
 };
 
 export const NAV_LINKS: NavigationLinks = {
@@ -41,7 +56,7 @@ export const SOCIAL_LINKS: SocialLinks = {
     label: "Email",
     href: "mailto:heysuri@proton.me",
   },
-  github: {
+  telegram: {
     label: "Telegram",
     href: "https://t.me/suripuri23",
   },

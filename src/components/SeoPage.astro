@@ -1,20 +1,49 @@
 ---
 import { SITE, SOCIAL_LINKS } from "@/siteConfig.ts";
+import {
+  buildCollectionPageSchema,
+  buildProfilePageSchema,
+  buildWebSiteSchema,
+  buildPersonSchema,
+  serializeSchemas,
+  type BreadcrumbItem,
+  type SeoSchema,
+} from "@/lib/seo";
 
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
+  canonical?: string | URL;
+  ogType?: "website" | "profile";
+  imagePath?: string;
+  imageAlt?: string;
+  pageType?: "page" | "collection" | "profile";
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: SeoSchema[];
 }
 
-const { title = SITE.title, description = SITE.description } = Astro.props;
+const {
+  title = SITE.title,
+  description = SITE.description,
+  noindex = false,
+  canonical,
+  ogType = "website",
+  imagePath,
+  imageAlt,
+  pageType = "page",
+  schemas = [],
+} = Astro.props as Props;
 
-const canonicalUrl = Astro.url;
+const canonicalUrl = canonical ? new URL(canonical, Astro.site) : Astro.url;
 const pathName =
   canonicalUrl.pathname === "/"
     ? "index"
     : canonicalUrl.pathname.replace(/^\/|\/$/g, "");
-const ogImage = new URL(`og/${pathName}.png/`, Astro.site);
-const ogImageAlt = title;
+const ogImage = imagePath
+  ? new URL(imagePath, Astro.site)
+  : new URL(`og/${pathName}.png/`, Astro.site);
+const ogImageAlt = imageAlt || title;
 const ogWidth = 1200;
 const ogHeight = 630;
 const ogLocale = SITE.locale.replace(/-/g, "_");
@@ -31,10 +60,43 @@ const twitterHandle = (() => {
     return null;
   }
 })();
+const robots = noindex ? "noindex, nofollow" : "index, follow";
+const defaultSchemas = (() => {
+  if (canonicalUrl.pathname === "/") {
+    return [buildWebSiteSchema(), buildPersonSchema()];
+  }
+
+  if (pageType === "collection") {
+    return [
+      buildCollectionPageSchema({
+        title,
+        description,
+        url: canonicalUrl.toString(),
+      }),
+      buildPersonSchema(),
+    ];
+  }
+
+  if (pageType === "profile") {
+    return [
+      buildProfilePageSchema({
+        title,
+        description,
+        url: canonicalUrl.toString(),
+      }),
+      buildPersonSchema(),
+    ];
+  }
+
+  return [buildPersonSchema()];
+})();
+const serializedSchemas = serializeSchemas([...defaultSchemas, ...schemas]);
 ---
 
 <title>{title}</title>
+<meta name="title" content={title} />
 <meta name="description" content={description} />
+<meta name="robots" content={robots} />
 <link rel="canonical" href={canonicalUrl} />
 
 <meta property="og:title" content={title} />
@@ -48,7 +110,7 @@ const twitterHandle = (() => {
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content={`${ogWidth}`} />
 <meta property="og:image:height" content={`${ogHeight}`} />
-<meta property="og:type" content="website" />
+<meta property="og:type" content={ogType} />
 <meta property="og:locale" content={ogLocale} />
 {facebookAppId && <meta property="fb:app_id" content={facebookAppId} />}
 
@@ -59,3 +121,8 @@ const twitterHandle = (() => {
 <meta name="twitter:card" content="summary_large_image" />
 {twitterHandle && <meta name="twitter:site" content={twitterHandle} />}
 {twitterHandle && <meta name="twitter:creator" content={twitterHandle} />}
+{
+  serializedSchemas.map((schema) => (
+    <script is:inline type="application/ld+json" set:html={schema} />
+  ))
+}
