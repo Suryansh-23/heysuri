@@ -3,7 +3,6 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import SeoPage from "@/components/SeoPage.astro";
 import { getCollection } from "astro:content";
 
-// Casting to "any" to avoid type issues during content type generation
 const allJobs: any[] = await getCollection("work" as any);
 
 function toTime(value?: string): number {
@@ -16,10 +15,10 @@ function toTime(value?: string): number {
 const jobs = allJobs.sort((a, b) => {
   const aEnd = toTime(a?.data?.end);
   const bEnd = toTime(b?.data?.end);
-  if (aEnd !== bEnd) return bEnd - aEnd; // Most recent end (or Present) first
+  if (aEnd !== bEnd) return bEnd - aEnd;
   const aStart = toTime(a?.data?.start);
   const bStart = toTime(b?.data?.start);
-  return bStart - aStart; // Then by start date
+  return bStart - aStart;
 });
 ---
 
@@ -36,23 +35,19 @@ const jobs = allJobs.sort((a, b) => {
   />
   <section class="py-3">
     <div class="prose mb-6">
-      <p class="work-eyebrow">Work</p>
-      <h1 class="m-0">
-        Work across DeFi systems, analytics, and product engineering
-      </h1>
+      <h1 class="m-0">Work</h1>
       <p>
-        The common thread across these roles is building technical systems that
-        need to be useful in practice: analytics pipelines, protocol-facing
-        services, and product surfaces for DeFi and onchain applications.
+        Roles across DeFi systems, analytics, and product engineering. The
+        common thread is building things that need to work in practice.
       </p>
     </div>
     <div class="grid list-none gap-6 p-0">
       {
         jobs.map((job: any) => (
-          <div class="prose job-entry">
-            <h3 class="m-0">
+          <div class="prose">
+            <h2 class="m-0 text-lg font-bold">
               {job.data.role} — {job.data.company}
-            </h3>
+            </h2>
             <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
               {job.data.start} – {job.data.end}
             </p>
@@ -81,27 +76,3 @@ const jobs = allJobs.sort((a, b) => {
     </div>
   </section>
 </BaseLayout>
-
-<style>
-  .work-eyebrow {
-    margin: 0 0 0.75rem;
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted-text);
-  }
-
-  .job-entry {
-    border-top: 1px solid var(--color-border);
-    padding-top: 1rem;
-  }
-
-  :global(.dark) .work-eyebrow {
-    color: var(--color-dark-muted-text);
-  }
-
-  :global(.dark) .job-entry {
-    border-color: var(--color-dark-border);
-  }
-</style>

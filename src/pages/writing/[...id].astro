@@ -55,7 +55,7 @@ const takeaways = noteData.takeaways ?? [];
 
 <BaseLayout>
   <SeoPost slot="head" entry={entry} />
-  <div>
+  <article class="py-3">
     {
       entry.data.image && (
         <>
@@ -71,64 +71,68 @@ const takeaways = noteData.takeaways ?? [];
         </>
       )
     }
-    <h1
-      class="text-ink dark:text-dark-ink text-[36px] leading-snug font-bold text-balance"
-    >
-      {entry.data.title}
-    </h1>
-    <div class="article-summary">
-      <p class="m-0">{summary}</p>
+    <div class="prose">
+      <h1
+        class="text-ink dark:text-dark-ink text-[36px] leading-snug font-bold text-balance"
+      >
+        {entry.data.title}
+      </h1>
+      <p class="lead">{summary}</p>
     </div>
-    <div class="article-meta mt-4 flex flex-wrap items-center gap-3">
-      <p class="article-meta__item m-0">
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+      <p
+        class="text-muted-text dark:text-dark-muted-text m-0 flex items-center leading-none self-stretch text-sm"
+      >
         Published {formatDate(entry.data.publicationDate)}
       </p>
       {
         noteData.updatedDate && (
-          <p class="article-meta__item m-0">
+          <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
             Updated {formatDate(noteData.updatedDate)}
           </p>
         )
       }
-      <p class="article-meta__item m-0">{readingTime}</p>
+      <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
+        {readingTime}
+      </p>
       <ShareButton class="ml-auto" />
     </div>
-    {
-      (tableOfContents.length > 0 || takeaways.length > 0) && (
-        <section class="article-overview">
-          {takeaways.length > 0 && (
-            <div class="article-panel">
-              <p class="article-panel__eyebrow">Key takeaways</p>
-              <ul class="article-panel__list">
-                {takeaways.map((takeaway) => (
-                  <li>{takeaway}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {tableOfContents.length > 0 && (
-            <nav class="article-panel" aria-label="Table of contents">
-              <p class="article-panel__eyebrow">On this page</p>
-              <ol class="article-panel__list">
-                {tableOfContents.map((heading) => (
-                  <li class:list={[`depth-${heading.depth}`]}>
-                    <a href={`#${heading.slug}`}>{heading.text}</a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
-        </section>
-      )
-    }
+
+    <div class="prose mt-8">
+      {takeaways.length > 0 && (
+        <>
+          <h2>Key takeaways</h2>
+          <ul>
+            {takeaways.map((takeaway) => (
+              <li>{takeaway}</li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {tableOfContents.length > 0 && (
+        <>
+          <h2>On this page</h2>
+          <ol>
+            {tableOfContents.map((heading) => (
+              <li class:list={[`depth-${heading.depth}`]}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </div>
+
     <hr class="border-border dark:border-dark-border my-12 border-[0.5px]" />
     <div class="note-content prose mx-auto">
       <Content />
     </div>
-    {
-      noteData.references && noteData.references.length > 0 && (
-        <section class="article-footer-block prose">
-          <p class="article-footer-block__eyebrow">References</p>
+
+    <div class="prose mt-10">
+      {noteData.references && noteData.references.length > 0 && (
+        <>
+          <h2>References</h2>
           <ul>
             {noteData.references.map((reference) => (
               <li>
@@ -136,54 +140,54 @@ const takeaways = noteData.takeaways ?? [];
               </li>
             ))}
           </ul>
-        </section>
-      )
-    }
-    <section class="article-footer-block prose">
-      <p class="article-footer-block__eyebrow">Author context</p>
+        </>
+      )}
+
+      <h2>Author context</h2>
       <p>
         I write from the perspective of someone building production-facing Web3
         systems across smart contracts, analytics pipelines, DeFi tooling, and
         agentic infrastructure.
       </p>
-    </section>
-    {
-      (relatedProjects.length > 0 || relatedWriting.length > 0) && (
-        <section class="article-related">
-          {relatedProjects.length > 0 && (
-            <div class="article-panel">
-              <p class="article-panel__eyebrow">Related projects</p>
-              <ul class="article-panel__list">
-                {relatedProjects.map((project) => (
-                  <li>
-                    <a href={`/projects/${project.id}/`}>{project.data.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {relatedWriting.length > 0 && (
-            <div class="article-panel">
-              <p class="article-panel__eyebrow">Related reading</p>
-              <ul class="article-panel__list">
-                {relatedWriting.map((post) => (
-                  <li>
-                    <a href={`/writing/${post.id}/`}>{post.data.title}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )
-    }
+
+      {relatedProjects.length > 0 && (
+        <>
+          <h2>Related projects</h2>
+          <ul>
+            {relatedProjects.map((project) => (
+              <li>
+                <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {relatedWriting.length > 0 && (
+        <>
+          <h2>Related reading</h2>
+          <ul>
+            {relatedWriting.map((post) => (
+              <li>
+                <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+
     <div class="mt-16 flex items-center justify-end">
       <ShareButton />
     </div>
     <hr class="border-border dark:border-dark-border my-32 border-[0.5px]" />
-  </div>
+  </article>
 
   <style>
+    .lead {
+      font-size: 1.05rem;
+    }
+
     .note-cover-caption {
       margin: 0 0 3rem;
       font-family: var(--font-sans);
@@ -198,72 +202,8 @@ const takeaways = noteData.takeaways ?? [];
       color: var(--color-dark-muted-text);
     }
 
-    .article-summary,
-    .article-panel,
-    .article-footer-block {
-      border: 1px solid var(--color-border);
-      background: var(--color-surface);
-      padding: 1rem 1.1rem;
-    }
-
-    .article-summary {
-      margin-top: 1.25rem;
-      font-size: 1.05rem;
-      line-height: 1.75;
-      color: var(--color-muted-text);
-    }
-
-    .article-meta__item,
-    .article-panel__eyebrow,
-    .article-footer-block__eyebrow {
-      font-family: var(--font-sans);
-      font-size: 0.7rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--color-muted-text);
-    }
-
-    .article-overview,
-    .article-related {
-      display: grid;
-      gap: 1rem;
-      margin-top: 1.5rem;
-    }
-
-    .article-panel__list {
-      margin: 0.75rem 0 0;
-      padding-left: 1.15rem;
-      color: var(--color-ink);
-    }
-
-    .article-panel__list li + li {
-      margin-top: 0.45rem;
-    }
-
-    .article-panel__list :global(.depth-3) {
-      margin-left: 0.8rem;
-    }
-
-    .article-footer-block {
-      margin-top: 2rem;
-    }
-
-    :global(.dark) .article-summary,
-    :global(.dark) .article-panel,
-    :global(.dark) .article-footer-block {
-      border-color: var(--color-dark-border);
-      background: var(--color-dark-surface);
-    }
-
-    :global(.dark) .article-summary,
-    :global(.dark) .article-meta__item,
-    :global(.dark) .article-panel__eyebrow,
-    :global(.dark) .article-footer-block__eyebrow {
-      color: var(--color-dark-muted-text);
-    }
-
-    :global(.dark) .article-panel__list {
-      color: var(--color-dark-ink);
+    .prose :global(.depth-3) {
+      margin-left: 1rem;
     }
 
     .note-content :global(.mermaid) {
@@ -406,13 +346,6 @@ const takeaways = noteData.takeaways ?? [];
 
       :global(.media-viewer__dialog) {
         transition: none;
-      }
-    }
-
-    @media (min-width: 48rem) {
-      .article-overview,
-      .article-related {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
   </style>
@@ -609,145 +542,101 @@ const takeaways = noteData.takeaways ?? [];
       }
     }
 
-    function initMediaViewer() {
-      const content = document.querySelector<HTMLElement>(".note-content");
-      if (!content || content.dataset.mediaPreviewInitialized === "true") {
-        return;
-      }
-      content.dataset.mediaPreviewInitialized = "true";
+    function createMediaViewer() {
+      let viewer = document.querySelector<HTMLDivElement>(".media-viewer");
+      if (viewer) return viewer;
 
-      let viewer = document.querySelector<HTMLElement>("[data-media-viewer]");
-      if (!viewer) {
-        viewer = document.createElement("div");
-        viewer.className = "media-viewer";
-        viewer.dataset.mediaViewer = "true";
-        viewer.setAttribute("aria-hidden", "true");
-        viewer.setAttribute("role", "dialog");
-        viewer.setAttribute("aria-modal", "true");
-        viewer.innerHTML = `
-          <div class="media-viewer__dialog" role="document">
-            <div class="media-viewer__header">
-              <span>Preview</span>
-              <button class="media-viewer__close" type="button" data-media-close>
-                Close
-              </button>
-            </div>
-            <div class="media-viewer__body" data-media-body></div>
+      viewer = document.createElement("div");
+      viewer.className = "media-viewer";
+      viewer.innerHTML = `
+        <div class="media-viewer__dialog" role="dialog" aria-modal="true" aria-label="Media preview">
+          <div class="media-viewer__header">
+            <span>Preview</span>
+            <button class="media-viewer__close" type="button">Close</button>
           </div>
-        `;
-        document.body.appendChild(viewer);
-      }
+          <div class="media-viewer__body"></div>
+        </div>
+      `;
+      document.body.appendChild(viewer);
 
-      const body = viewer.querySelector<HTMLElement>("[data-media-body]");
+      const closeButton = viewer.querySelector<HTMLButtonElement>(
+        ".media-viewer__close",
+      );
+      closeButton?.addEventListener("click", () => closeMediaViewer(viewer));
 
-      const VIEWER_FADE_MS = 200;
-      let closeTimeout: number | undefined;
+      viewer.addEventListener("click", (event) => {
+        if (event.target === viewer) closeMediaViewer(viewer!);
+      });
 
-      const closeViewer = () => {
-        if (!viewer || !body) return;
-        if (!viewer.classList.contains("is-open")) return;
-        viewer.classList.remove("is-open");
-        window.clearTimeout(closeTimeout);
-        closeTimeout = window.setTimeout(() => {
-          viewer.setAttribute("aria-hidden", "true");
-          body.innerHTML = "";
-          document.documentElement.style.overflow = "";
-        }, VIEWER_FADE_MS);
-      };
-
-      const openViewer = (node: HTMLElement) => {
-        if (!viewer || !body) return;
-        body.innerHTML = "";
-
-        if (node instanceof HTMLImageElement) {
-          const previewImage = new Image();
-          previewImage.src = node.currentSrc || node.src;
-          previewImage.alt = node.alt || "";
-          body.appendChild(previewImage);
-        } else {
-          const clone = node.cloneNode(true) as HTMLElement;
-          body.appendChild(clone);
-        }
-
-        viewer.classList.add("is-open");
-        viewer.setAttribute("aria-hidden", "false");
-        window.clearTimeout(closeTimeout);
-        document.documentElement.style.overflow = "hidden";
-      };
-
-      if (viewer.dataset.mediaListenersAttached !== "true") {
-        viewer.dataset.mediaListenersAttached = "true";
-
-        viewer.addEventListener("click", (event) => {
-          const target = event.target as HTMLElement | null;
-          if (!target) return;
-          if (target.closest("[data-media-close]") || target === viewer) {
-            closeViewer();
-          }
-        });
-
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && viewer?.classList.contains("is-open")) {
-            closeViewer();
-          }
-        });
-      }
-
-      content.addEventListener("click", (event) => {
-        const target = event.target as HTMLElement | null;
-        if (!target) return;
-
-        const mermaidNode = target.closest<HTMLElement>(".mermaid");
-        if (mermaidNode && content.contains(mermaidNode)) {
-          event.preventDefault();
-          event.stopPropagation();
-          openViewer(mermaidNode);
-          return;
-        }
-
-        const imageNode = target.closest<HTMLImageElement>("img");
-        if (imageNode && content.contains(imageNode)) {
-          event.preventDefault();
-          event.stopPropagation();
-          openViewer(imageNode);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && viewer?.classList.contains("is-open")) {
+          closeMediaViewer(viewer);
         }
       });
+
+      return viewer;
     }
 
-    async function handleContentReady() {
+    function closeMediaViewer(viewer: HTMLDivElement) {
+      viewer.classList.remove("is-open");
+      const body = viewer.querySelector<HTMLDivElement>(".media-viewer__body");
+      if (body) body.innerHTML = "";
+    }
+
+    function openMediaViewer(content: HTMLElement) {
+      const viewer = createMediaViewer();
+      const body = viewer.querySelector<HTMLDivElement>(".media-viewer__body");
+      if (!body) return;
+      body.innerHTML = "";
+      body.appendChild(content);
+      viewer.classList.add("is-open");
+    }
+
+    function initMediaViewer() {
+      document
+        .querySelectorAll<HTMLImageElement>(".note-content img")
+        .forEach((image) => {
+          if (image.dataset.viewerBound === "true") return;
+          image.dataset.viewerBound = "true";
+          image.addEventListener("click", () => {
+            const clone = image.cloneNode(true) as HTMLImageElement;
+            openMediaViewer(clone);
+          });
+        });
+
+      document
+        .querySelectorAll<HTMLElement>(".note-content .mermaid")
+        .forEach((diagram) => {
+          if (diagram.dataset.viewerBound === "true") return;
+          diagram.dataset.viewerBound = "true";
+          diagram.addEventListener("click", () => {
+            const clone = diagram.cloneNode(true) as HTMLElement;
+            openMediaViewer(clone);
+          });
+        });
+    }
+
+    async function initNotePage() {
       updateNoteLinks();
       syncEmbedFrames();
       initShareButtons();
-      try {
-        await renderMermaidDiagrams();
-      } catch {}
+      await renderMermaidDiagrams();
       initMediaViewer();
     }
 
-    const themeObserver = new MutationObserver(() => {
-      syncEmbedFrames();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    window
-      .matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", () => {
-        syncEmbedFrames();
-      });
-
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => {
-        void handleContentReady();
-      });
+      document.addEventListener("DOMContentLoaded", initNotePage, { once: true });
     } else {
-      void handleContentReady();
+      initNotePage();
     }
 
-    document.addEventListener("astro:page-load", () => {
-      void handleContentReady();
+    document.addEventListener("themechange", () => {
+      syncEmbedFrames();
+      renderMermaidDiagrams();
+    });
+
+    document.addEventListener("astro:after-swap", () => {
+      initNotePage();
     });
   </script>
 </BaseLayout>

@@ -16,17 +16,16 @@ const {
 ---
 
 <section class="py-3">
-  <div class="prose mb-6">
-    <h1 class="m-0">Writing on DeFi infrastructure, agents, and blockchain systems</h1>
+  <div class="prose mb-4">
+    <h1 class="m-0">Writing</h1>
     <p>
-      Essays, production notes, and technical breakdowns on the systems I build
-      or obsess over: DeFi market structure, data infrastructure, mechanism
-      design, and practical engineering tradeoffs.
+      Notes on DeFi infrastructure, onchain systems, mechanism design, and the
+      engineering tradeoffs around them.
     </p>
   </div>
   {
     posts.length > 0 ? (
-      <div class="grid list-none gap-4 p-0">
+      <div class="grid list-none gap-5 p-0">
         {posts.map((post) => (
           <Post post={post} />
         ))}

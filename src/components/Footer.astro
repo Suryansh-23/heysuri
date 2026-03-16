@@ -1,5 +1,5 @@
 ---
-import { NAV_LINKS, SITE } from "@/siteConfig";
+import { SITE } from "@/siteConfig";
 import GitHash from "./GitHash.astro";
 import ThemeToggle from "@/components/ThemeToggle.astro";
 
@@ -9,10 +9,10 @@ const year = new Date().getFullYear();
 <footer
   class="mx-auto flex w-full flex-col items-start gap-6 pt-16 pb-24 sm:flex-row sm:items-center sm:justify-between sm:gap-8"
 >
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-3">
     <ThemeToggle />
     <div class="footer-links">
-      <a href={NAV_LINKS.sidequests.path}>Side quests</a>
+      <a href="/side-quests/">Side quests</a>
       <a href="/Suri%27s_Resume.pdf">Resume</a>
     </div>
   </div>
@@ -20,9 +20,6 @@ const year = new Date().getFullYear();
     <span class="block">© {year} {SITE.author}</span>
     <span class="text-muted-text dark:text-dark-muted-text block text-sm">
       Last updated <GitHash />
-    </span>
-    <span class="text-muted-text dark:text-dark-muted-text block text-sm">
-      {SITE.tagline}
     </span>
   </div>
 </footer>

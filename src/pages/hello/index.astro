@@ -18,77 +18,17 @@ import SocialLinks from "@/components/SocialLinks.astro";
   />
 
   <section class="prose py-3">
-    <h1 class="m-0">Profile and contact</h1>
+    <h1 class="m-0">Say hello</h1>
     <p>
-      I am a Web3 full-stack engineer working across protocol logic, data
-      systems, and user-facing product surfaces. Most of the work here sits
-      around DeFi infrastructure, market structure, agent flows, and blockchain
-      analytics.
+      I work across DeFi systems, onchain data, and product-facing crypto
+      software. If you're building something interesting in that orbit, I am
+      always happy to connect.
     </p>
     <p>
-      Reach out if you are building something in that orbit and need help with
-      smart contracts, indexers, execution systems, or product-facing technical
-      work that needs to hold up under real constraints.
+      Best fit is work that sits between protocol logic, analytics/data
+      systems, and usable product surfaces.
     </p>
-    <div class="contact-focus">
-      <div class="contact-focus__section">
-        <p class="contact-focus__eyebrow">Quick profile</p>
-        <p class="contact-focus__copy">
-          Based in India, async-friendly, and most useful where protocol work,
-          data systems, and product execution overlap.
-        </p>
-      </div>
-      <div class="contact-focus__section">
-        <p class="contact-focus__eyebrow">Best reasons to reach out</p>
-        <ul>
-          <li>DeFi products, simulators, and execution infrastructure</li>
-          <li>Onchain analytics, data pipelines, and indexing systems</li>
-          <li>Agentic products that need real protocol or payment plumbing</li>
-          <li>Collaborations where product and protocol work overlap</li>
-        </ul>
-      </div>
-    </div>
   </section>
 
   <SocialLinks />
 </BaseLayout>
-
-<style>
-  .contact-focus {
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    padding: 1rem 1.1rem;
-    margin-top: 1.5rem;
-    display: grid;
-    gap: 1rem;
-  }
-
-  .contact-focus__eyebrow {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted-text);
-  }
-
-  .contact-focus__copy {
-    margin: 0;
-  }
-
-  :global(.dark) .contact-focus {
-    border-color: var(--color-dark-border);
-    background: var(--color-dark-surface);
-  }
-
-  :global(.dark) .contact-focus__eyebrow {
-    color: var(--color-dark-muted-text);
-  }
-
-  @media (min-width: 48rem) {
-    .contact-focus {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      align-items: start;
-    }
-  }
-</style>

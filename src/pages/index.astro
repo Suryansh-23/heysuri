@@ -1,26 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 import Introduction from "@/components/Introduction.astro";
 import RecentUpdates from "@/components/RecentUpdates.astro";
 import SeoPage from "@/components/SeoPage.astro";
-
-const featuredProjects = (await getCollection("projects"))
-  .filter((project) => project.data.featured)
-  .sort((a, b) => {
-    const rankA = a.data.rank ?? 999;
-    const rankB = b.data.rank ?? 999;
-    return rankA - rankB;
-  })
-  .slice(0, 3);
-const allWriting = (await getCollection("notes")).sort(
-  (a, b) => b.data.publicationDate.valueOf() - a.data.publicationDate.valueOf(),
-);
-const featuredWritingSource = allWriting.some((post) => post.data.featured)
-  ? allWriting.filter((post) => post.data.featured)
-  : allWriting;
-const featuredWriting = featuredWritingSource.slice(0, 2);
 ---
 
 <BaseLayout>
@@ -32,85 +15,8 @@ const featuredWriting = featuredWritingSource.slice(0, 2);
   <div>
     <Introduction />
     <RecentUpdates />
-    <hr class="border-border dark:border-dark-border my-12 border-[0.5px]" />
-    <section class="home-section">
-      <div class="home-section__heading">
-        <p class="home-section__eyebrow">Selected work</p>
-        <div class="home-section__heading-row">
-          <h2 class="m-0 text-2xl font-bold">
-            Recent systems worth opening first
-          </h2>
-          <a class="home-section__all" href="/projects/">See all projects</a>
-        </div>
-      </div>
-      <div class="grid gap-5">
-        {
-          featuredProjects.map((project) => (
-            <article class="home-card">
-              <h3 class="m-0 text-xl font-semibold">
-                <a class="home-card__title" href={`/projects/${project.id}/`}>
-                  {project.data.title}
-                </a>
-              </h3>
-              <p class="text-muted-text dark:text-dark-muted-text mt-2 mb-0">
-                {project.data.summary ?? project.data.description}
-              </p>
-              <p class="home-card__meta">
-                {[
-                  project.data.year,
-                  project.data.status,
-                  ...(project.data.stack ?? []).slice(0, 2),
-                ]
-                  .filter(Boolean)
-                  .join(" / ")}
-              </p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <hr class="border-border dark:border-dark-border my-12 border-[0.5px]" />
-    <section class="home-section">
-      <div class="home-section__heading">
-        <p class="home-section__eyebrow">Selected writing</p>
-        <div class="home-section__heading-row">
-          <h2 class="m-0 text-2xl font-bold">Notes from the systems side</h2>
-          <a class="home-section__all" href="/writing/">Browse all writing</a>
-        </div>
-      </div>
-      <div class="grid gap-5">
-        {
-          featuredWriting.map((post) => (
-            <article class="home-card">
-              <h3 class="m-0 text-xl font-semibold">
-                <a class="home-card__title" href={`/writing/${post.id}/`}>
-                  {post.data.title}
-                </a>
-              </h3>
-              <p class="text-muted-text dark:text-dark-muted-text mt-2 mb-0">
-                {post.data.summary ?? post.data.description}
-              </p>
-              <p class="home-card__meta">
-                {post.data.publicationDate.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                })}
-              </p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <hr class="border-border dark:border-dark-border my-12 border-[0.5px]" />
-    <section class="home-section prose">
-      <p class="home-section__eyebrow">Side note</p>
-      <p>
-        Outside the core work, I keep a rotating set of things nearby that help
-        me think better while building.
-      </p>
+    <hr class="border-border dark:border-dark-border mt-12 border-[0.5px]" />
+    <section class="py-3">
       <div
         class="border-border dark:border-dark-border mt-3 overflow-hidden border"
       >
@@ -128,70 +34,3 @@ const featuredWriting = featuredWritingSource.slice(0, 2);
     </section>
   </div>
 </BaseLayout>
-
-<style>
-  .home-section__heading {
-    margin-bottom: 1rem;
-  }
-
-  .home-section__heading-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem 1rem;
-  }
-
-  .home-section__eyebrow {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted-text);
-  }
-
-  .home-section__all {
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-
-  .home-card {
-    border-top: 1px solid var(--color-border);
-    padding-top: 1rem;
-  }
-
-  .home-card__title {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .home-card__title:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .home-card__meta {
-    margin: 0.85rem 0 0;
-    font-family: var(--font-sans);
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-muted-text);
-  }
-
-  :global(.dark) .home-section__eyebrow {
-    color: var(--color-dark-muted-text);
-  }
-
-  :global(.dark) .home-card__meta {
-    color: var(--color-dark-muted-text);
-  }
-
-  :global(.dark) .home-card {
-    border-color: var(--color-dark-border);
-  }
-</style>

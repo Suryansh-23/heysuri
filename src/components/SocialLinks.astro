@@ -1,86 +1,22 @@
 ---
 import { SOCIAL_LINKS } from "@/siteConfig";
 
-const contactNotes: Record<string, string> = {
-  email:
-    "Best for project enquiries, detailed context, and async collaboration.",
-  telegram: "Best for quick back-and-forth on active work or intros.",
-  twitter: "Where I post shipping notes, ideas, and writing updates.",
-};
+import ExternalLink from "@/components/ExternalLink.astro";
 ---
 
 <section class="py-3">
+  <h2 class="text-muted-text dark:text-dark-muted-text mb-3 text-lg font-bold">
+    Contact
+  </h2>
   <div class="grid list-none gap-4 p-0">
     {
       Object.keys(SOCIAL_LINKS).map((socialLinkKey) => {
-        const link = SOCIAL_LINKS[socialLinkKey];
-        const isEmail = link.href.startsWith("mailto:");
         return (
-          <a
-            href={link.href}
-            class="contact-link"
-            target={isEmail ? undefined : "_blank"}
-            rel={isEmail ? undefined : "noopener noreferrer"}
-          >
-            <div class="contact-link__copy">
-              <span class="contact-link__label">{link.label}</span>
-              <span class="contact-link__note">
-                {contactNotes[socialLinkKey]}
-              </span>
-            </div>
-            <span class="contact-link__action">
-              {isEmail ? "Write" : "Open"}
-            </span>
-          </a>
+          <ExternalLink href={SOCIAL_LINKS[socialLinkKey].href}>
+            {SOCIAL_LINKS[socialLinkKey].label}
+          </ExternalLink>
         );
       })
     }
   </div>
 </section>
-
-<style>
-  .contact-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-top: 1px solid var(--color-border);
-    padding-top: 0.9rem;
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    text-decoration: none;
-  }
-
-  .contact-link__copy {
-    display: grid;
-    gap: 0.18rem;
-  }
-
-  .contact-link__label {
-    font-size: 0.78rem;
-  }
-
-  .contact-link__note {
-    color: var(--color-muted-text);
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-  }
-
-  .contact-link__action {
-    color: var(--color-muted-text);
-    font-size: 0.62rem;
-    white-space: nowrap;
-  }
-
-  :global(.dark) .contact-link {
-    border-color: var(--color-dark-border);
-    color: var(--color-dark-ink);
-  }
-
-  :global(.dark) .contact-link__note,
-  :global(.dark) .contact-link__action {
-    color: var(--color-dark-muted-text);
-  }
-</style>

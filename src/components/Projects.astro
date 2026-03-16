@@ -10,12 +10,12 @@ const projects = (await getCollection("projects")).sort((a, b) => {
 ---
 
 <section class="py-3">
-  <div class="prose">
-    <h1 class="m-0">Project case studies across DeFi, data, and agentic systems</h1>
+  <div class="prose mb-6">
+    <h1 class="m-0">Projects</h1>
     <p>
-      These are the systems I want the site to own: onchain analytics,
-      cross-chain tooling, DeFi infrastructure, and agentic products with real
-      engineering constraints behind them.
+      A running set of work across DeFi, onchain data, cross-chain tooling, and
+      agentic systems. The titles now open into on-site case studies, but the
+      page stays intentionally text-first.
     </p>
   </div>
 
@@ -23,25 +23,25 @@ const projects = (await getCollection("projects")).sort((a, b) => {
     <div class="toolbox-header">Toolbox</div>
     <div class="toolbox-grid">
       <div class="prose">
-        <h2 class="m-0 text-base">Languages</h2>
+        <h3 class="m-0 text-base">Languages</h3>
         <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
           JS/TS, Solidity, Go, Rust, Python
         </p>
       </div>
       <div class="prose">
-        <h2 class="m-0 text-base">Frontend</h2>
+        <h3 class="m-0 text-base">Frontend</h3>
         <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
           React, Next.js, Tailwind CSS, Figma
         </p>
       </div>
       <div class="prose">
-        <h2 class="m-0 text-base">Smart contracts & Web3</h2>
+        <h3 class="m-0 text-base">Smart contracts & Web3</h3>
         <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
           Viem, Ethers, Chainlink, EigenLayer
         </p>
       </div>
       <div class="prose">
-        <h2 class="m-0 text-base">Data & infra</h2>
+        <h3 class="m-0 text-base">Data & infra</h3>
         <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
           TheGraph/Substreams, RabbitMQ
         </p>
@@ -49,89 +49,42 @@ const projects = (await getCollection("projects")).sort((a, b) => {
     </div>
   </div>
 
-  <div class="mt-10 grid list-none gap-6 p-0">
+  <div class="grid list-none gap-6 p-0 pt-10">
     {
-      projects.map((project) => {
-        const projectData = project.data as typeof project.data & {
-          summary?: string;
-          status?: string;
-          year?: string;
-          stack?: string[];
-          repo?: string;
-          demo?: string;
-        };
-
-        return (
-        <article class="project-entry">
-          <div class="project-entry__header">
-            <div>
-              <h2 class="project-entry__title">
-                <a href={`/projects/${project.id}/`}>{project.data.title}</a>
-              </h2>
-              <p class="project-entry__summary">
-                {projectData.summary ?? project.data.description}
-              </p>
-            </div>
-            <div class="project-entry__meta">
-              {
-                projectData.status && (
-                  <span class="project-meta-chip">{projectData.status}</span>
-                )
-              }
-              {
-                projectData.year && (
-                  <span class="project-meta-chip">{projectData.year}</span>
-                )
-              }
-            </div>
-          </div>
-
-          {
-            projectData.stack && projectData.stack.length > 0 && (
-              <div class="project-stack">
-                {projectData.stack.slice(0, 5).map((item) => (
-                  <span class="project-meta-chip">{item}</span>
-                ))}
-              </div>
-            )
-          }
-
-          <p class="project-entry__links">
-            <a class="link" href={`/projects/${project.id}/`}>Case study</a>
+      projects.map((project) => (
+        <div class="prose">
+          <h2 class="m-0 text-lg font-bold">
+            <a href={`/projects/${project.id}/`}>{project.data.title}</a>
+          </h2>
+          <p class="text-muted-text dark:text-dark-muted-text mt-1 mb-0 text-sm">
+            {[project.data.year, project.data.status].filter(Boolean).join(" · ")}
+          </p>
+          <p class="m-0">{project.data.summary ?? project.data.description}</p>
+          <p class="text-sm">
+            <a href={`/projects/${project.id}/`}>Case study</a>
             {
-              projectData.repo && (
+              project.data.repo && (
                 <>
                   {" · "}
-                  <a
-                    class="link"
-                    href={projectData.repo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={project.data.repo} target="_blank" rel="noopener noreferrer">
                     Repo
                   </a>
                 </>
               )
             }
             {
-              projectData.demo && (
+              project.data.demo && (
                 <>
                   {" · "}
-                  <a
-                    class="link"
-                    href={projectData.demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={project.data.demo} target="_blank" rel="noopener noreferrer">
                     Demo
                   </a>
                 </>
               )
             }
           </p>
-        </article>
-        );
-      })
+        </div>
+      ))
     }
   </div>
 </section>
@@ -142,12 +95,9 @@ const projects = (await getCollection("projects")).sort((a, b) => {
     border-bottom: 1px solid var(--color-border);
     padding: clamp(1rem, 2vw, 1.5rem) 0;
     background: transparent;
-    margin-top: 2rem;
   }
 
-  :global(.dark) .toolbox-panel,
-  :global(.dark) .project-entry,
-  :global(.dark) .project-meta-chip {
+  :global(.dark) .toolbox-panel {
     border-color: var(--color-dark-border);
   }
 
@@ -160,9 +110,7 @@ const projects = (await getCollection("projects")).sort((a, b) => {
     margin-bottom: 0.85rem;
   }
 
-  :global(.dark) .toolbox-header,
-  :global(.dark) .project-entry__summary,
-  :global(.dark) .project-meta-chip {
+  :global(.dark) .toolbox-header {
     color: var(--color-dark-muted-text);
   }
 
@@ -171,86 +119,9 @@ const projects = (await getCollection("projects")).sort((a, b) => {
     gap: 1rem;
   }
 
-  .project-entry {
-    border-top: 1px solid var(--color-border);
-    padding-top: 1.25rem;
-  }
-
-  .project-entry__header {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-
-  .project-entry__title {
-    margin: 0;
-    font-size: 1.4rem;
-    line-height: 1.2;
-  }
-
-  .project-entry__title a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .project-entry__title a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .project-entry__summary {
-    margin: 0.55rem 0 0;
-    color: var(--color-muted-text);
-  }
-
-  .project-entry__meta,
-  .project-stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
-  }
-
-  .project-meta-chip {
-    border: 1px solid var(--color-border);
-    background: var(--color-surface);
-    color: var(--color-muted-text);
-    font-family: var(--font-sans);
-    font-size: 0.62rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    padding: 0.18rem 0.45rem;
-  }
-
-  :global(.dark) .project-meta-chip {
-    background: var(--color-dark-surface);
-  }
-
-  .project-entry__links {
-    margin: 1rem 0 0;
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
   @media (min-width: 40rem) {
     .toolbox-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .project-entry__header {
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: start;
-      gap: 1.5rem;
-    }
-
-    .project-entry__meta {
-      justify-content: flex-end;
-      margin-top: 0;
     }
   }
 </style>

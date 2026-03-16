@@ -36,6 +36,7 @@ const projectTerms = new Set(
     .flatMap((value) => normalize(value).split(" "))
     .filter((token) => token.length > 2),
 );
+
 const relatedWriting = allNotes
   .map((note) => {
     const relatedProjects = (note.data as typeof note.data & { relatedProjects?: string[] }).relatedProjects ?? [];
@@ -52,22 +53,10 @@ const relatedWriting = allNotes
   .sort((a, b) => b.score - a.score)
   .slice(0, 3)
   .map(({ note }) => note);
-const metaRows = [
-  { label: "Status", value: project.status },
-  { label: "Role", value: project.role },
-  {
-    label: "Published",
-    value: project.publicationDate
-      ? formatDate(project.publicationDate, {
-          year: "numeric",
-          month: "short",
-          day: "2-digit",
-        })
-      : null,
-  },
-];
+
 const repoUrl = project.repo ?? project.href;
 const hasBody = (entry.body ?? "").trim().length > 0;
+
 const schema = buildSoftwareSourceCodeSchema({
   title: project.title,
   description: project.summary ?? project.description,
@@ -95,209 +84,87 @@ const schema = buildSoftwareSourceCodeSchema({
     schemas={[schema]}
   />
 
-  <article class="project-page">
-    <header class="project-hero">
-      <p class="project-hero__eyebrow">Project case study</p>
-      <h1 class="project-hero__title">{project.title}</h1>
-      <p class="project-hero__summary">{project.summary ?? project.description}</p>
-    </header>
+  <article class="prose py-3">
+    <p class="text-muted-text dark:text-dark-muted-text mb-2 text-sm font-semibold uppercase tracking-[0.18em]">
+      Project
+    </p>
+    <h1 class="m-0">{project.title}</h1>
+    <p class="lead">{project.summary ?? project.description}</p>
 
-    <section class="project-grid">
-      <aside class="project-sidebar">
-        <div class="project-panel">
-          <p class="project-panel__eyebrow">Project facts</p>
-          <dl class="project-facts">
-            {metaRows
-              .filter((row) => row.value)
-              .map((row) => (
-                <div class="project-facts__row">
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
-                </div>
-              ))}
-          </dl>
-        </div>
+    <p class="text-muted-text dark:text-dark-muted-text text-sm">
+      {[
+        project.role,
+        project.status,
+        project.year,
+        project.publicationDate ? formatDate(project.publicationDate, {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+    </p>
 
-        {project.stack && project.stack.length > 0 && (
-          <div class="project-panel">
-            <p class="project-panel__eyebrow">Stack</p>
-            <ul class="project-list">
-              {project.stack.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+    {project.stack && project.stack.length > 0 && (
+      <>
+        <h2>Stack</h2>
+        <p>{project.stack.join(" / ")}</p>
+      </>
+    )}
 
-        <div class="project-panel">
-          <p class="project-panel__eyebrow">Links</p>
-          <ul class="project-list">
-            {repoUrl && (
-              <li>
-                <a href={repoUrl} target="_blank" rel="noopener noreferrer">
-                  Repository
-                </a>
-              </li>
-            )}
-            {project.demo && (
-              <li>
-                <a href={project.demo} target="_blank" rel="noopener noreferrer">
-                  Demo
-                </a>
-              </li>
-            )}
-          </ul>
-        </div>
-      </aside>
+    {project.highlights && project.highlights.length > 0 && (
+      <>
+        <h2>What shipped</h2>
+        <ul>
+          {project.highlights.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </>
+    )}
 
-      <div class="project-main">
-        <section class="project-panel prose">
-          <p class="project-panel__eyebrow">Overview</p>
-          <p>{project.description}</p>
-        </section>
+    {hasBody && <Content />}
 
-        {project.highlights && project.highlights.length > 0 && (
-          <section class="project-panel prose">
-            <p class="project-panel__eyebrow">What shipped</p>
-            <ul>
-              {project.highlights.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </section>
-        )}
+    {(repoUrl || project.demo) && (
+      <>
+        <h2>Links</h2>
+        <ul>
+          {repoUrl && (
+            <li>
+              <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+                Repository
+              </a>
+            </li>
+          )}
+          {project.demo && (
+            <li>
+              <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                Demo
+              </a>
+            </li>
+          )}
+        </ul>
+      </>
+    )}
 
-        {hasBody && (
-          <section class="project-panel prose">
-            <p class="project-panel__eyebrow">Notes</p>
-            <Content />
-          </section>
-        )}
-
-        {relatedWriting.length > 0 && (
-          <section class="project-panel prose">
-            <p class="project-panel__eyebrow">Related writing</p>
-            <ul>
-              {relatedWriting.map((note) => (
-                <li>
-                  <a href={`/writing/${note.id}/`}>{note.data.title}</a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-    </section>
+    {relatedWriting.length > 0 && (
+      <>
+        <h2>Related writing</h2>
+        <ul>
+          {relatedWriting.map((note) => (
+            <li>
+              <a href={`/writing/${note.id}/`}>{note.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
   </article>
-
-  <style>
-    .project-page {
-      padding-top: 0.75rem;
-    }
-
-    .project-hero__eyebrow,
-    .project-panel__eyebrow,
-    .project-facts dt {
-      font-family: var(--font-sans);
-      font-size: 0.7rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--color-muted-text);
-    }
-
-    .project-hero__title {
-      margin: 0.35rem 0 0;
-      color: var(--color-ink);
-      font-size: clamp(2.2rem, 5vw, 3rem);
-      line-height: 1.05;
-      font-weight: 700;
-      text-wrap: balance;
-    }
-
-    .project-hero__summary {
-      margin: 1rem 0 0;
-      max-width: 42rem;
-      color: var(--color-muted-text);
-      font-size: 1.08rem;
-      line-height: 1.85;
-    }
-
-    .project-grid {
-      display: grid;
-      gap: 1rem;
-      margin-top: 2rem;
-    }
-
-    .project-sidebar,
-    .project-main {
-      display: grid;
-      gap: 1rem;
-    }
-
-    .project-panel {
-      border: 1px solid var(--color-border);
-      background: var(--color-surface);
-      padding: 1rem 1.1rem;
-    }
-
-    .project-panel__eyebrow {
-      margin: 0 0 0.9rem;
-    }
-
-    .project-facts {
-      display: grid;
-      gap: 0.8rem;
-      margin: 0;
-    }
-
-    .project-facts__row {
-      display: grid;
-      gap: 0.25rem;
-    }
-
-    .project-facts dd {
-      margin: 0;
-      color: var(--color-ink);
-    }
-
-    .project-list {
-      margin: 0;
-      padding-left: 1rem;
-      color: var(--color-ink);
-    }
-
-    .project-list li + li {
-      margin-top: 0.4rem;
-    }
-
-    :global(.dark) .project-hero__eyebrow,
-    :global(.dark) .project-panel__eyebrow,
-    :global(.dark) .project-facts dt,
-    :global(.dark) .project-hero__summary {
-      color: var(--color-dark-muted-text);
-    }
-
-    :global(.dark) .project-hero__title,
-    :global(.dark) .project-facts dd,
-    :global(.dark) .project-list {
-      color: var(--color-dark-ink);
-    }
-
-    :global(.dark) .project-panel {
-      border-color: var(--color-dark-border);
-      background: var(--color-dark-surface);
-    }
-
-    @media (min-width: 56rem) {
-      .project-grid {
-        grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
-        align-items: start;
-      }
-
-      .project-sidebar {
-        position: sticky;
-        top: 1.5rem;
-      }
-    }
-  </style>
 </BaseLayout>
+
+<style>
+  .lead {
+    font-size: 1.05rem;
+  }
+</style>
