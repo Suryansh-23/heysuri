@@ -1,11 +1,36 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 import Projects from "@/components/Projects.astro";
 import SeoPage from "@/components/SeoPage.astro";
+import { buildItemListSchema } from "@/lib/seo";
+
+const projects = (await getCollection("projects"))
+  .sort((a, b) => {
+    const rankA = a.data.rank ?? 999;
+    const rankB = b.data.rank ?? 999;
+    if (rankA !== rankB) return rankA - rankB;
+    return a.data.title.localeCompare(b.data.title);
+  })
+  .map((project) => ({
+    name: project.data.title,
+    description: project.data.summary ?? project.data.description,
+    url: `https://heysuri.xyz/projects/${project.id}/`,
+  }));
 ---
 
 <BaseLayout>
-  <SeoPage slot="head" title="Projects" />
+  <SeoPage
+    slot="head"
+    title="Projects | Suri"
+    description="Projects across DeFi infrastructure, blockchain data systems, cross-chain tooling, and agentic products."
+    pageType="collection"
+    breadcrumbs={[
+      { name: "Home", path: "/" },
+      { name: "Projects", path: "/projects/" },
+    ]}
+    schemas={[buildItemListSchema("https://heysuri.xyz/projects/", projects)]}
+  />
   <Projects />
 </BaseLayout>

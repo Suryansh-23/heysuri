@@ -1,19 +1,27 @@
 ---
-import { formatDate } from "@/lib/util";
+import { formatDate, estimateReadingTime } from "@/lib/util";
 
 const { post } = Astro.props;
+const postData = post.data as typeof post.data & {
+  summary?: string;
+};
+const summary = postData.summary ?? post.data.description;
+const readTime = estimateReadingTime(post.body);
 ---
 
 <li>
   <a
     href={`/writing/${post.id}/`}
-    class="link flex w-full flex-col sm:flex-row sm:items-center sm:justify-between"
+    class="link flex w-full flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between"
   >
     <span>{post.data.title}</span>
     <div
       class="text-muted-text dark:text-dark-muted-text text-sm font-normal decoration-0"
     >
-      {formatDate(post.data.publicationDate)}
+      {formatDate(post.data.publicationDate)} · {readTime}
     </div>
   </a>
+  <p class="text-muted-text dark:text-dark-muted-text mt-1 mb-0 text-sm">
+    {summary}
+  </p>
 </li>

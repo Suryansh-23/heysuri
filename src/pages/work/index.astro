@@ -1,9 +1,9 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
+import ExternalLink from "@/components/ExternalLink.astro";
 import SeoPage from "@/components/SeoPage.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 
-// Casting to "any" to avoid type issues during content type generation
 const allJobs: any[] = await getCollection("work" as any);
 
 function toTime(value?: string): number {
@@ -16,28 +16,46 @@ function toTime(value?: string): number {
 const jobs = allJobs.sort((a, b) => {
   const aEnd = toTime(a?.data?.end);
   const bEnd = toTime(b?.data?.end);
-  if (aEnd !== bEnd) return bEnd - aEnd; // Most recent end (or Present) first
+  if (aEnd !== bEnd) return bEnd - aEnd;
   const aStart = toTime(a?.data?.start);
   const bStart = toTime(b?.data?.start);
-  return bStart - aStart; // Then by start date
+  return bStart - aStart;
 });
 ---
 
 <BaseLayout>
-  <SeoPage slot="head" title="Work" />
+  <SeoPage
+    slot="head"
+    title="Work | Suri"
+    description="Roles and shipped systems across DeFi infrastructure, blockchain analytics, and full-stack Web3 engineering."
+    pageType="collection"
+    breadcrumbs={[
+      { name: "Home", path: "/" },
+      { name: "Work", path: "/work/" },
+    ]}
+  />
   <section class="py-3">
-    <h2
-      class="text-muted-text dark:text-dark-muted-text mb-3 text-lg font-bold"
-    >
-      Work Experience
-    </h2>
+    <div class="prose mb-6">
+      <h1 class="m-0">Work</h1>
+      <p>
+        Roles across DeFi systems, analytics, and product engineering. The
+        common thread is building things that need to work in practice.
+      </p>
+    </div>
     <div class="grid list-none gap-6 p-0">
       {
         jobs.map((job: any) => (
           <div class="prose">
-            <h3 class="m-0">
-              {job.data.role} — {job.data.company}
-            </h3>
+            <h2 class="m-0 text-lg font-bold">
+              {job.data.role} —
+              {job.data.href ? (
+                <ExternalLink href={job.data.href} newTab>
+                  {job.data.company}
+                </ExternalLink>
+              ) : (
+                job.data.company
+              )}
+            </h2>
             <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
               {job.data.start} – {job.data.end}
             </p>

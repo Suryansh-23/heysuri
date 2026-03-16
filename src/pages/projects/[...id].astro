@@ -1,0 +1,177 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SeoPage from "@/components/SeoPage.astro";
+
+import { buildSoftwareSourceCodeSchema } from "@/lib/seo";
+import { formatDate } from "@/lib/util";
+
+interface Props {
+  entry: CollectionEntry<"projects">;
+}
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+
+  return projects.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as Props;
+const { Content } = await render(entry);
+const project = entry.data as typeof entry.data & { updatedDate?: Date };
+const allNotes = await getCollection("notes");
+
+const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+const projectTerms = new Set(
+  [
+    ...(project.stack ?? []),
+    project.title,
+    ...(project.summary ? [project.summary] : []),
+    ...(project.description ? [project.description] : []),
+  ]
+    .flatMap((value) => normalize(value).split(" "))
+    .filter((token) => token.length > 2),
+);
+
+const relatedWriting = allNotes
+  .map((note) => {
+    const relatedProjects = (note.data as typeof note.data & { relatedProjects?: string[] }).relatedProjects ?? [];
+    const tagMatches = (note.data.tags ?? []).filter((tag) =>
+      projectTerms.has(normalize(tag)),
+    ).length;
+
+    return {
+      note,
+      score: (relatedProjects.includes(entry.id) ? 3 : 0) + tagMatches,
+    };
+  })
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map(({ note }) => note);
+
+const repoUrl = project.repo ?? project.href;
+const hasBody = (entry.body ?? "").trim().length > 0;
+
+const schema = buildSoftwareSourceCodeSchema({
+  title: project.title,
+  description: project.summary ?? project.description,
+  url: Astro.url.toString(),
+  repo: repoUrl,
+  demo: project.demo,
+  stack: project.stack,
+  publishedTime: project.publicationDate?.toISOString(),
+  updatedTime: project.updatedDate?.toISOString() ?? project.publicationDate?.toISOString(),
+});
+---
+
+<BaseLayout>
+  <SeoPage
+    slot="head"
+    title={`${project.title} | Projects | Suri`}
+    description={project.summary ?? project.description}
+    imagePath={`/og/projects/${entry.id}.png/`}
+    pageType="page"
+    breadcrumbs={[
+      { name: "Home", path: "/" },
+      { name: "Projects", path: "/projects/" },
+      { name: project.title, path: Astro.url.pathname },
+    ]}
+    schemas={[schema]}
+  />
+
+  <article class="prose py-3">
+    <p class="text-muted-text dark:text-dark-muted-text mb-2 text-sm font-semibold uppercase tracking-[0.18em]">
+      Project
+    </p>
+    <h1 class="m-0">{project.title}</h1>
+    <p class="lead">{project.summary ?? project.description}</p>
+
+    <p class="text-muted-text dark:text-dark-muted-text text-sm">
+      {[
+        project.role,
+        project.status,
+        project.year,
+        project.publicationDate ? formatDate(project.publicationDate, {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        }) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+    </p>
+
+    {project.stack && project.stack.length > 0 && (
+      <>
+        <h2>Stack</h2>
+        <p>{project.stack.join(" / ")}</p>
+      </>
+    )}
+
+    {project.highlights && project.highlights.length > 0 && (
+      <>
+        <h2>What shipped</h2>
+        <ul>
+          {project.highlights.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </>
+    )}
+
+    {hasBody && <Content />}
+
+    {(repoUrl || project.demo) && (
+      <>
+        <h2>Links</h2>
+        <ul>
+          {project.showcase && (
+            <li>
+              <a href={project.showcase} target="_blank" rel="noopener noreferrer">
+                ETHGlobal showcase
+              </a>
+            </li>
+          )}
+          {repoUrl && (
+            <li>
+              <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+                Repository
+              </a>
+            </li>
+          )}
+          {project.demo && (
+            <li>
+              <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                Demo
+              </a>
+            </li>
+          )}
+        </ul>
+      </>
+    )}
+
+    {relatedWriting.length > 0 && (
+      <>
+        <h2>Related writing</h2>
+        <ul>
+          {relatedWriting.map((note) => (
+            <li>
+              <a href={`/writing/${note.id}/`}>{note.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .lead {
+    font-size: 1.05rem;
+  }
+</style>

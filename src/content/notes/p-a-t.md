@@ -2,6 +2,9 @@
 title: "P.A.T — Proprietary Automated Market Makers using TEEs"
 description: "An experiment in “private pricing + public settlement” on Ethereum: async swaps via Uniswap v4 hooks, batched by a TEE sequencer, and priced by pluggable strategy adapters."
 publicationDate: 2026-01-03
+updatedDate: 2026-03-16
+featured: true
+summary: "P.A.T is a Uniswap v4-based async trading venue where users post swap requests onchain, a TEE computes private pricing offchain, and settlement still happens transparently through v4 hooks."
 image: "./p-a-t/cover.jpg"
 imageAlt: "Proprietary AMMs using TEEs"
 tags:
@@ -11,6 +14,26 @@ tags:
   - market-making
   - pyth
   - oasis
+takeaways:
+  - P.A.T splits swap execution into an onchain request phase and a later onchain settlement phase.
+  - The pricing logic stays private inside a TEE while Uniswap v4 remains the public settlement surface.
+  - The design is aimed at curated, single-maker liquidity rather than public x*y=k style liquidity.
+faq:
+  - question: What problem is P.A.T trying to solve?
+    answer: It tries to make market-maker style private quoting possible on Ethereum without abandoning onchain settlement and composability.
+  - question: Why use a TEE instead of publishing the pricing logic onchain?
+    answer: A TEE lets the strategy stay private while still producing a batch that can be settled and verified through onchain contracts.
+references:
+  - label: GitHub Repo
+    href: https://github.com/Suryansh-23/p.a.t
+  - label: DeepWiki Introduction
+    href: https://deepwiki.com/Suryansh-23/p.a.t/1-introduction
+  - label: DeepWiki Architecture Overview
+    href: https://deepwiki.com/Suryansh-23/p.a.t/2-architecture-overview
+  - label: ETHGlobal Showcase
+    href: https://ethglobal.com/showcase/p-a-t-s0c42
+relatedProjects:
+  - pat
 ---
 
 There’s a class of venues that market makers love on high-throughput chains: **single-maker, continuously refreshed liquidity**. They feel closer to a CEX than a constant-product AMM: spreads are tight, quotes update often, and execution quality is predictable.
@@ -21,6 +44,17 @@ On Ethereum, that style of venue is rare—not because it’s conceptually diffi
 
 - keep **settlement + integration** on **Uniswap v4** (composable, transparent, permissionless-to-integrate)
 - move **pricing computation** into a **TEE** (so strategies can remain private without giving up on-chain settlement)
+
+## Quick answer
+
+P.A.T is a Uniswap v4 settlement surface for a very different style of venue. Users still send requests onchain, but the actual pricing logic runs privately inside a TEE, batches swaps, and settles them later through a hook-controlled execution path. The result is closer to curated onchain RFQ than a public constant-product AMM.
+
+## Key takeaways
+
+- **Private pricing, public settlement** is the core design move.
+- **Uniswap v4** is used as the settlement and integration layer, not as the source of fixed curve pricing.
+- **TEE sequencing** keeps the quoting logic private, but it does not remove liveness or trust tradeoffs.
+- **Curated liquidity** is a feature here, not a bug: this venue is designed around a professional maker owning the quoting surface.
 
 ## PropAMMs: on-chain RFQ, not “x\*y=k”
 
@@ -291,9 +325,10 @@ PropAMMs feel like one of those “obviously useful, underrepresented” primiti
 - integrators still get composability through v4 settlement
 - users get execution that can look closer to professional venues (when the curator/MM does their job well)
 
-If you want to dig deeper or build on this:
+## References
 
-- Github Repo: https://github.com/Suryansh-23/p.a.t
-- DeepWiki: https://deepwiki.com/Suryansh-23/p.a.t
-- ETHGlobal: https://ethglobal.com/showcase/p-a-t-s0c42
+- GitHub Repo: https://github.com/Suryansh-23/p.a.t
+- DeepWiki Introduction: https://deepwiki.com/Suryansh-23/p.a.t/1-introduction
+- DeepWiki Architecture Overview: https://deepwiki.com/Suryansh-23/p.a.t/2-architecture-overview
+- ETHGlobal Showcase: https://ethglobal.com/showcase/p-a-t-s0c42
 - Twitter/X Post: https://x.com/SuriPuri23/status/2004931248566010145?s=20

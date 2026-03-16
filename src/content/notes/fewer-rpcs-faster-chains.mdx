@@ -2,6 +2,9 @@
 title: "Fewer RPCs, Faster Chains: Rethinking Block-by-Time Search"
 description: "A production tale of speeding up block-by-timestamp lookups with interpolation, SIP/TIP experiments, and interpolated-binary safeguards."
 publicationDate: 2026-01-04
+updatedDate: 2026-03-16
+featured: true
+summary: "This piece shows why block-by-timestamp lookup speed is mostly an RPC-efficiency problem, then walks through interpolation search, its guarded variants, and the benchmark harness used to compare them."
 image: "./fewer-rpcs-faster-chains/cover.png"
 imageAlt: "Algorithms"
 imageCaption: "xkcd 1667 — Algorithms. Caption used with credit to Randall Munroe."
@@ -9,9 +12,41 @@ tags:
   - rpc
   - infra
   - algorithms
+takeaways:
+  - The real optimization target is fewer RPC calls, not fewer CPU instructions.
+  - Interpolation search is excellent on chains with uniform-ish block times.
+  - Interpolated-binary is a safer middle ground when distributions become messy.
+  - A benchmark that ignores provider limits, pruning, and isolation will lie.
+faq:
+  - question: Why is interpolation search useful for block-by-time lookup?
+    answer: When block timestamps are distributed fairly evenly, interpolation can jump much closer to the answer than binary search and cut the number of RPC calls.
+  - question: Why not always use SIP or TIP?
+    answer: Those variants are interesting in theory, but once every lookup is a network roundtrip, extra math does not automatically translate into a better real-world result.
+references:
+  - label: GitHub Repo
+    href: https://github.com/Suryansh-23/eth-block-bench
+  - label: SIP/TIP Paper
+    href: https://pages.cs.wisc.edu/~jignesh/publ/Revenge_of_the_Interpolation_Search.pdf
+  - label: Reference Dune Query
+    href: https://dune.com/queries/2626578
+  - label: My Dune Query
+    href: https://dune.com/queries/6439212
+relatedProjects:
+  - liquidity-oracle
 ---
 
 import SearchVisualizer from "@/components/SearchVisualizer.astro";
+
+## Quick answer
+
+If you want faster block-by-timestamp lookups, the main thing to reduce is RPC calls. Binary search is reliable but expensive in network roundtrips, interpolation search can be dramatically better on chains with uniform-ish block times, and interpolated-binary is a good fallback when the distribution stops behaving nicely.
+
+## Key takeaways
+
+- This is an RPC-efficiency problem before it is an algorithm-theory problem.
+- Interpolation search is the big win when the timestamp distribution is cooperative.
+- Interpolated-binary is often the safer production default when the chain is noisy.
+- Benchmark hygiene matters as much as the algorithm because providers, rate limits, and pruning distort results.
 
 ## Preamble
 
@@ -457,10 +492,9 @@ If you’re building a block-by-time API or even a CLI like `cast find-block`, t
 
 What i’d do next if i keep going: a tiny meta-algorithm that chooses between interpolation and interpolated-binary based on a few probes, plus the visualizers above so you can literally _see_ when the distribution is lying to you.
 
-### Links
+## References
 
 - GitHub Repo: https://github.com/Suryansh-23/eth-block-bench
-- Paper (SIP/TIP): https://pages.cs.wisc.edu/~jignesh/publ/Revenge_of_the_Interpolation_Search.pdf
-- Dune queries:
-  - Reference: https://dune.com/queries/2626578
-  - Mine: https://dune.com/queries/6439212
+- SIP/TIP Paper: https://pages.cs.wisc.edu/~jignesh/publ/Revenge_of_the_Interpolation_Search.pdf
+- Reference Dune Query: https://dune.com/queries/2626578
+- My Dune Query: https://dune.com/queries/6439212

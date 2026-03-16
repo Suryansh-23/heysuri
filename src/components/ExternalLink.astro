@@ -4,12 +4,12 @@ const target = newTab ? "_blank" : undefined;
 const rel = newTab ? "noopener noreferrer" : undefined;
 ---
 
-<li class="flex items-center gap-1.5">
+<span class="external-link">
   <a href={href} class="link" target={target} rel={rel}>
     <slot />
   </a>
   <svg
-    class="text-muted-text dark:text-dark-muted-text size-4"
+    class="external-link__icon text-muted-text dark:text-dark-muted-text"
     xmlns="http://www.w3.org/2000/svg"
     width="24"
     height="24"
@@ -19,4 +19,19 @@ const rel = newTab ? "noopener noreferrer" : undefined;
       d="M10 6v2H5v11h11v-5h2v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm11-3v8h-2V6.413l-7.793 7.794l-1.414-1.414L17.585 5H13V3z"
     ></path></svg
   >
-</li>
+</span>
+
+<style>
+  .external-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .external-link__icon {
+    width: 0.95em;
+    height: 0.95em;
+    flex: 0 0 auto;
+    transform: translateY(-0.02em);
+  }
+</style>

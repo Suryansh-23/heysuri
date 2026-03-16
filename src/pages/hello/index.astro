@@ -5,12 +5,28 @@ import SocialLinks from "@/components/SocialLinks.astro";
 ---
 
 <BaseLayout>
-  <SeoPage slot="head" title="Say hello" description="Ways to reach Suryansh" />
+  <SeoPage
+    slot="head"
+    title="Profile and contact | Suri"
+    description="Profile, collaboration context, and contact details for Suryansh Chauhan."
+    pageType="profile"
+    ogType="profile"
+    breadcrumbs={[
+      { name: "Home", path: "/" },
+      { name: "Hello", path: "/hello/" },
+    ]}
+  />
 
   <section class="prose py-3">
+    <h1 class="m-0">Say hello</h1>
     <p>
-      If you're building something interesting or want to jam on DeFi, agents,
-      or mechanism design, say hello—always happy to connect.
+      I work across DeFi systems, onchain data, and product-facing crypto
+      software. If you're building something interesting in that orbit, I am
+      always happy to connect.
+    </p>
+    <p>
+      Best fit is work that sits between protocol logic, analytics/data
+      systems, and usable product surfaces.
     </p>
   </section>
 

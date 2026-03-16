@@ -7,7 +7,11 @@ import SeoPage from "@/components/SeoPage.astro";
 ---
 
 <BaseLayout>
-  <SeoPage slot="head" />
+  <SeoPage
+    slot="head"
+    title="Suri | DeFi infrastructure, agents, and onchain data"
+    description="Portfolio and writing of Suryansh Chauhan: DeFi infrastructure, agentic systems, mechanism design, and blockchain data products."
+  />
   <div>
     <Introduction />
     <RecentUpdates />
@@ -26,16 +30,6 @@ import SeoPage from "@/components/SeoPage.astro";
             allowfullscreen
             loading="lazy"></iframe>
         </div>
-        <!-- <div class="prose m-0 p-3 text-sm opacity-90">
-          <p class="m-0">
-            Watch on
-            <a
-              href="https://youtu.be/wupToqz1e2g"
-              target="_blank"
-              rel="noreferrer">YouTube</a
-            >.
-          </p>
-        </div> -->
       </div>
     </section>
   </div>

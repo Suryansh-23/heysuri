@@ -4,7 +4,7 @@ export const prerender = true;
 
 // Place the actual PDF at this public path when you're ready.
 const RESUME_PDF_PATH = "/Suri_Resume.pdf";
-const resumePathname = "/Suri%27s_Resume.pdf";
+const resumePathname = "/Suri_Resume.pdf";
 
 const canonicalUrl = new URL(resumePathname, SITE.href);
 const ogImageUrl = new URL("/og/resume.png/", SITE.href);

@@ -1,11 +1,11 @@
 <div
   id="theme-toggle"
-  class="border-border bg-surface text-ink dark:border-dark-border dark:bg-dark-surface dark:text-dark-ink relative z-0 inline-grid grid-cols-3 gap-0.5 border p-0.75"
+  class="border-border bg-surface text-ink dark:border-dark-border dark:bg-dark-surface dark:text-dark-ink relative z-0 inline-grid grid-cols-3 border p-0.5"
 >
   <button
     aria-label="System theme"
     data-theme="system"
-    class="theme-button p-1.5 sm:p-0"
+    class="theme-button"
   >
     <svg viewBox="0 0 28 28" fill="none" class="size-7">
       <path
@@ -24,7 +24,7 @@
   <button
     aria-label="Light theme"
     data-theme="light"
-    class="theme-button p-1.5 sm:p-0"
+    class="theme-button"
   >
     <svg viewBox="0 0 28 28" fill="none" class="size-7">
       <circle cx="14" cy="14" r="3.5" stroke="currentColor"></circle>
@@ -57,7 +57,7 @@
   <button
     aria-label="Dark theme"
     data-theme="dark"
-    class="theme-button p-1.5 sm:p-0"
+    class="theme-button"
   >
     <svg viewBox="0 0 28 28" fill="none" class="size-7">
       <path
@@ -69,6 +69,14 @@
 </div>
 
 <style>
+  .theme-button {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+  }
+
   .theme-button.active {
     background-color: var(--color-bg);
     outline: 1px solid var(--color-border);

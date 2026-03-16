@@ -7,7 +7,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import SeoPost from "@/components/SeoPost.astro";
 import ShareButton from "@/components/ShareButton.astro";
 
-import { formatDate } from "@/lib/util";
+import { estimateReadingTime, formatDate } from "@/lib/util";
 
 interface Props {
   entry: CollectionEntry<"notes">;
@@ -22,12 +22,33 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const noteData = entry.data as typeof entry.data & {
+  updatedDate?: Date;
+  summary?: string;
+  takeaways?: string[];
+  relatedProjects?: string[];
+};
 const { Content } = await render(entry);
+const readingTime = estimateReadingTime(entry.body ?? "");
+const allNotes = await getCollection("notes");
+const relatedWriting = allNotes
+  .filter((post) => post.id !== entry.id)
+  .map((post) => {
+    const sharedTags = (post.data.tags ?? []).filter((tag) =>
+      entry.data.tags?.includes(tag),
+    ).length;
+    return { post, sharedTags };
+  })
+  .filter(({ sharedTags }) => sharedTags > 0)
+  .sort((a, b) => b.sharedTags - a.sharedTags)
+  .slice(0, 2)
+  .map(({ post }) => post);
+const summary = noteData.summary ?? entry.data.description;
 ---
 
 <BaseLayout>
   <SeoPost slot="head" entry={entry} />
-  <div>
+  <article class="py-3">
     {
       entry.data.image && (
         <>
@@ -43,30 +64,64 @@ const { Content } = await render(entry);
         </>
       )
     }
-    <h1
-      class="text-ink dark:text-dark-ink text-[36px] leading-snug font-bold text-balance"
-    >
-      {entry.data.title}
-    </h1>
+    <div class="prose">
+      <h1
+        class="text-ink dark:text-dark-ink text-[36px] leading-snug font-bold text-balance"
+      >
+        {entry.data.title}
+      </h1>
+      <p class="lead">{summary}</p>
+    </div>
     <div class="mt-3 flex flex-wrap items-center gap-3">
       <p
-        class="text-muted-text dark:text-dark-muted-text m-0 flex items-center leading-none self-stretch"
+        class="text-muted-text dark:text-dark-muted-text m-0 flex items-center leading-none self-stretch text-sm"
       >
-        {formatDate(entry.data.publicationDate)}
+        Published {formatDate(entry.data.publicationDate)}
+      </p>
+      {
+        noteData.updatedDate && (
+          <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
+            Updated {formatDate(noteData.updatedDate)}
+          </p>
+        )
+      }
+      <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
+        {readingTime}
       </p>
       <ShareButton class="ml-auto" />
     </div>
+
     <hr class="border-border dark:border-dark-border my-12 border-[0.5px]" />
     <div class="note-content prose mx-auto">
       <Content />
     </div>
+
+    <div class="prose mt-10">
+      {relatedWriting.length > 0 && (
+        <>
+          <h2>Related reading</h2>
+          <ul>
+            {relatedWriting.map((post) => (
+              <li>
+                <a href={`/writing/${post.id}/`}>{post.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+
     <div class="mt-16 flex items-center justify-end">
       <ShareButton />
     </div>
     <hr class="border-border dark:border-dark-border my-32 border-[0.5px]" />
-  </div>
+  </article>
 
   <style>
+    .lead {
+      font-size: 1.05rem;
+    }
+
     .note-cover-caption {
       margin: 0 0 3rem;
       font-family: var(--font-sans);
@@ -222,6 +277,7 @@ const { Content } = await render(entry);
       :global(.media-viewer__dialog) {
         transition: none;
       }
+
     }
   </style>
 
@@ -317,18 +373,7 @@ const { Content } = await render(entry);
           await navigator.clipboard.writeText(text);
           return true;
         }
-
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "absolute";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.select();
-        textarea.setSelectionRange(0, textarea.value.length);
-        const succeeded = document.execCommand("copy");
-        document.body.removeChild(textarea);
-        return succeeded;
+        return false;
       };
 
       const fallbackPrompt = (text: string) => {
@@ -428,145 +473,101 @@ const { Content } = await render(entry);
       }
     }
 
-    function initMediaViewer() {
-      const content = document.querySelector<HTMLElement>(".note-content");
-      if (!content || content.dataset.mediaPreviewInitialized === "true") {
-        return;
-      }
-      content.dataset.mediaPreviewInitialized = "true";
+    function createMediaViewer() {
+      let viewer = document.querySelector<HTMLDivElement>(".media-viewer");
+      if (viewer) return viewer;
 
-      let viewer = document.querySelector<HTMLElement>("[data-media-viewer]");
-      if (!viewer) {
-        viewer = document.createElement("div");
-        viewer.className = "media-viewer";
-        viewer.dataset.mediaViewer = "true";
-        viewer.setAttribute("aria-hidden", "true");
-        viewer.setAttribute("role", "dialog");
-        viewer.setAttribute("aria-modal", "true");
-        viewer.innerHTML = `
-          <div class="media-viewer__dialog" role="document">
-            <div class="media-viewer__header">
-              <span>Preview</span>
-              <button class="media-viewer__close" type="button" data-media-close>
-                Close
-              </button>
-            </div>
-            <div class="media-viewer__body" data-media-body></div>
+      viewer = document.createElement("div");
+      viewer.className = "media-viewer";
+      viewer.innerHTML = `
+        <div class="media-viewer__dialog" role="dialog" aria-modal="true" aria-label="Media preview">
+          <div class="media-viewer__header">
+            <span>Preview</span>
+            <button class="media-viewer__close" type="button">Close</button>
           </div>
-        `;
-        document.body.appendChild(viewer);
-      }
+          <div class="media-viewer__body"></div>
+        </div>
+      `;
+      document.body.appendChild(viewer);
 
-      const body = viewer.querySelector<HTMLElement>("[data-media-body]");
+      const closeButton = viewer.querySelector<HTMLButtonElement>(
+        ".media-viewer__close",
+      );
+      closeButton?.addEventListener("click", () => closeMediaViewer(viewer));
 
-      const VIEWER_FADE_MS = 200;
-      let closeTimeout: number | undefined;
+      viewer.addEventListener("click", (event) => {
+        if (event.target === viewer) closeMediaViewer(viewer!);
+      });
 
-      const closeViewer = () => {
-        if (!viewer || !body) return;
-        if (!viewer.classList.contains("is-open")) return;
-        viewer.classList.remove("is-open");
-        window.clearTimeout(closeTimeout);
-        closeTimeout = window.setTimeout(() => {
-          viewer.setAttribute("aria-hidden", "true");
-          body.innerHTML = "";
-          document.documentElement.style.overflow = "";
-        }, VIEWER_FADE_MS);
-      };
-
-      const openViewer = (node: HTMLElement) => {
-        if (!viewer || !body) return;
-        body.innerHTML = "";
-
-        if (node instanceof HTMLImageElement) {
-          const previewImage = new Image();
-          previewImage.src = node.currentSrc || node.src;
-          previewImage.alt = node.alt || "";
-          body.appendChild(previewImage);
-        } else {
-          const clone = node.cloneNode(true) as HTMLElement;
-          body.appendChild(clone);
-        }
-
-        viewer.classList.add("is-open");
-        viewer.setAttribute("aria-hidden", "false");
-        window.clearTimeout(closeTimeout);
-        document.documentElement.style.overflow = "hidden";
-      };
-
-      if (viewer.dataset.mediaListenersAttached !== "true") {
-        viewer.dataset.mediaListenersAttached = "true";
-
-        viewer.addEventListener("click", (event) => {
-          const target = event.target as HTMLElement | null;
-          if (!target) return;
-          if (target.closest("[data-media-close]") || target === viewer) {
-            closeViewer();
-          }
-        });
-
-        document.addEventListener("keydown", (event) => {
-          if (event.key === "Escape" && viewer?.classList.contains("is-open")) {
-            closeViewer();
-          }
-        });
-      }
-
-      content.addEventListener("click", (event) => {
-        const target = event.target as HTMLElement | null;
-        if (!target) return;
-
-        const mermaidNode = target.closest<HTMLElement>(".mermaid");
-        if (mermaidNode && content.contains(mermaidNode)) {
-          event.preventDefault();
-          event.stopPropagation();
-          openViewer(mermaidNode);
-          return;
-        }
-
-        const imageNode = target.closest<HTMLImageElement>("img");
-        if (imageNode && content.contains(imageNode)) {
-          event.preventDefault();
-          event.stopPropagation();
-          openViewer(imageNode);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && viewer?.classList.contains("is-open")) {
+          closeMediaViewer(viewer);
         }
       });
+
+      return viewer;
     }
 
-    async function handleContentReady() {
+    function closeMediaViewer(viewer: HTMLDivElement) {
+      viewer.classList.remove("is-open");
+      const body = viewer.querySelector<HTMLDivElement>(".media-viewer__body");
+      if (body) body.innerHTML = "";
+    }
+
+    function openMediaViewer(content: HTMLElement) {
+      const viewer = createMediaViewer();
+      const body = viewer.querySelector<HTMLDivElement>(".media-viewer__body");
+      if (!body) return;
+      body.innerHTML = "";
+      body.appendChild(content);
+      viewer.classList.add("is-open");
+    }
+
+    function initMediaViewer() {
+      document
+        .querySelectorAll<HTMLImageElement>(".note-content img")
+        .forEach((image) => {
+          if (image.dataset.viewerBound === "true") return;
+          image.dataset.viewerBound = "true";
+          image.addEventListener("click", () => {
+            const clone = image.cloneNode(true) as HTMLImageElement;
+            openMediaViewer(clone);
+          });
+        });
+
+      document
+        .querySelectorAll<HTMLElement>(".note-content .mermaid")
+        .forEach((diagram) => {
+          if (diagram.dataset.viewerBound === "true") return;
+          diagram.dataset.viewerBound = "true";
+          diagram.addEventListener("click", () => {
+            const clone = diagram.cloneNode(true) as HTMLElement;
+            openMediaViewer(clone);
+          });
+        });
+    }
+
+    async function initNotePage() {
       updateNoteLinks();
       syncEmbedFrames();
       initShareButtons();
-      try {
-        await renderMermaidDiagrams();
-      } catch {}
+      await renderMermaidDiagrams();
       initMediaViewer();
     }
 
-    const themeObserver = new MutationObserver(() => {
-      syncEmbedFrames();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    window
-      .matchMedia("(prefers-color-scheme: dark)")
-      .addEventListener("change", () => {
-        syncEmbedFrames();
-      });
-
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", () => {
-        void handleContentReady();
-      });
+      document.addEventListener("DOMContentLoaded", initNotePage, { once: true });
     } else {
-      void handleContentReady();
+      initNotePage();
     }
 
-    document.addEventListener("astro:page-load", () => {
-      void handleContentReady();
+    document.addEventListener("themechange", () => {
+      syncEmbedFrames();
+      renderMermaidDiagrams();
+    });
+
+    document.addEventListener("astro:after-swap", () => {
+      initNotePage();
     });
   </script>
 </BaseLayout>
