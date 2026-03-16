@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import ExternalLink from "@/components/ExternalLink.astro";
 
 const projects = (await getCollection("projects")).sort((a, b) => {
   const rankA = a.data.rank ?? 999;
@@ -10,49 +11,90 @@ const projects = (await getCollection("projects")).sort((a, b) => {
 ---
 
 <section class="py-3">
-  <div class="prose">
-    <h1 class="m-0">Projects</h1>
+  <div class="toolbox-panel">
+    <div class="toolbox-header">Toolbox</div>
+    <div class="toolbox-grid">
+      <div class="prose">
+        <h3 class="m-0 text-base">Languages</h3>
+        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
+          JS/TS, Solidity, Go, Rust, Python
+        </p>
+      </div>
+      <div class="prose">
+        <h3 class="m-0 text-base">Frontend</h3>
+        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
+          React, Next.js, Tailwind CSS, Figma
+        </p>
+      </div>
+      <div class="prose">
+        <h3 class="m-0 text-base">Smart contracts & Web3</h3>
+        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
+          Viem, Ethers, Chainlink, EigenLayer
+        </p>
+      </div>
+      <div class="prose">
+        <h3 class="m-0 text-base">Data & infra</h3>
+        <p class="text-muted-text dark:text-dark-muted-text m-0 text-sm">
+          TheGraph/Substreams, RabbitMQ
+        </p>
+      </div>
+    </div>
   </div>
 
-  <div class="projects-list">
+  <h2
+    class="text-muted-text dark:text-dark-muted-text mt-10 mb-3 text-lg font-bold"
+  >
+    Projects
+  </h2>
+  <div class="grid list-none gap-4 p-0">
     {
       projects.map((project) => (
-        <article class="project-entry prose">
-          <h2 class="project-entry__title">{project.data.title}</h2>
-          <p class="project-entry__description">
-            {project.data.summary ?? project.data.description}
+        <div>
+          <ExternalLink href={project.data.href} newTab>
+            {project.data.title}
+          </ExternalLink>
+          <p class="prose text-muted-text dark:text-dark-muted-text m-0 text-sm">
+            {project.data.description}
           </p>
-        </article>
+        </div>
       ))
     }
   </div>
 </section>
 
 <style>
-  .projects-list {
-    margin-top: 2.25rem;
+  .toolbox-panel {
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    padding: clamp(1rem, 2vw, 1.5rem) 0;
+    background: transparent;
   }
 
-  .project-entry + .project-entry {
-    margin-top: 2.9rem;
+  :global(.dark) .toolbox-panel {
+    border-color: var(--color-dark-border);
   }
 
-  .project-entry__title {
-    margin: 0;
-    font-size: clamp(2rem, 4vw, 2.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-  }
-
-  .project-entry__description {
-    margin: 0.45rem 0 0;
-    max-width: 46rem;
-    font-size: clamp(1.3rem, 2.6vw, 1.65rem);
-    line-height: 1.38;
+  .toolbox-header {
+    font-family: var(--font-sans);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.7rem;
     color: var(--color-muted-text);
+    margin-bottom: 0.85rem;
   }
 
-  :global(.dark) .project-entry__description {
+  :global(.dark) .toolbox-header {
     color: var(--color-dark-muted-text);
+  }
+
+  .toolbox-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    .toolbox-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>
