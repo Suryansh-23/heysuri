@@ -38,7 +38,7 @@ const notes = defineCollection({
 
 const projects = defineCollection({
   loader: glob({
-    pattern: "**/[^_]*.{md,mdx}",
+    pattern: "**/index.{md,mdx}",
     base: "./src/content/projects",
   }),
   schema: () =>
@@ -47,8 +47,9 @@ const projects = defineCollection({
       description: z.string(),
       summary: z.string().optional(),
       publicationDate: z.date().optional(),
+      updatedDate: z.date().optional(),
       rank: z.number().int().optional(),
-      href: z.string().optional(),
+      href: z.string().url().optional(),
       repo: z.string().url().optional(),
       demo: z.string().url().optional(),
       status: z.string().optional(),
