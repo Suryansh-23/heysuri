@@ -1,0 +1,303 @@
+---
+import { type CollectionEntry, getCollection, render } from "astro:content";
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SeoPage from "@/components/SeoPage.astro";
+
+import { buildSoftwareSourceCodeSchema } from "@/lib/seo";
+import { formatDate } from "@/lib/util";
+
+interface Props {
+  entry: CollectionEntry<"projects">;
+}
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+
+  return projects.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as Props;
+const { Content } = await render(entry);
+const project = entry.data as typeof entry.data & { updatedDate?: Date };
+const allNotes = await getCollection("notes");
+
+const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ");
+const projectTerms = new Set(
+  [
+    ...(project.stack ?? []),
+    project.title,
+    ...(project.summary ? [project.summary] : []),
+    ...(project.description ? [project.description] : []),
+  ]
+    .flatMap((value) => normalize(value).split(" "))
+    .filter((token) => token.length > 2),
+);
+const relatedWriting = allNotes
+  .map((note) => {
+    const relatedProjects = (note.data as typeof note.data & { relatedProjects?: string[] }).relatedProjects ?? [];
+    const tagMatches = (note.data.tags ?? []).filter((tag) =>
+      projectTerms.has(normalize(tag)),
+    ).length;
+
+    return {
+      note,
+      score: (relatedProjects.includes(entry.id) ? 3 : 0) + tagMatches,
+    };
+  })
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map(({ note }) => note);
+const metaRows = [
+  { label: "Status", value: project.status },
+  { label: "Role", value: project.role },
+  {
+    label: "Published",
+    value: project.publicationDate
+      ? formatDate(project.publicationDate, {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+        })
+      : null,
+  },
+];
+const repoUrl = project.repo ?? project.href;
+const hasBody = (entry.body ?? "").trim().length > 0;
+const schema = buildSoftwareSourceCodeSchema({
+  title: project.title,
+  description: project.summary ?? project.description,
+  url: Astro.url.toString(),
+  repo: repoUrl,
+  demo: project.demo,
+  stack: project.stack,
+  publishedTime: project.publicationDate?.toISOString(),
+  updatedTime: project.updatedDate?.toISOString() ?? project.publicationDate?.toISOString(),
+});
+---
+
+<BaseLayout>
+  <SeoPage
+    slot="head"
+    title={`${project.title} | Projects | Suri`}
+    description={project.summary ?? project.description}
+    imagePath={`/og/projects/${entry.id}.png/`}
+    pageType="page"
+    breadcrumbs={[
+      { name: "Home", path: "/" },
+      { name: "Projects", path: "/projects/" },
+      { name: project.title, path: Astro.url.pathname },
+    ]}
+    schemas={[schema]}
+  />
+
+  <article class="project-page">
+    <header class="project-hero">
+      <p class="project-hero__eyebrow">Project case study</p>
+      <h1 class="project-hero__title">{project.title}</h1>
+      <p class="project-hero__summary">{project.summary ?? project.description}</p>
+    </header>
+
+    <section class="project-grid">
+      <aside class="project-sidebar">
+        <div class="project-panel">
+          <p class="project-panel__eyebrow">Project facts</p>
+          <dl class="project-facts">
+            {metaRows
+              .filter((row) => row.value)
+              .map((row) => (
+                <div class="project-facts__row">
+                  <dt>{row.label}</dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))}
+          </dl>
+        </div>
+
+        {project.stack && project.stack.length > 0 && (
+          <div class="project-panel">
+            <p class="project-panel__eyebrow">Stack</p>
+            <ul class="project-list">
+              {project.stack.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="project-panel">
+          <p class="project-panel__eyebrow">Links</p>
+          <ul class="project-list">
+            {repoUrl && (
+              <li>
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+                  Repository
+                </a>
+              </li>
+            )}
+            {project.demo && (
+              <li>
+                <a href={project.demo} target="_blank" rel="noopener noreferrer">
+                  Demo
+                </a>
+              </li>
+            )}
+          </ul>
+        </div>
+      </aside>
+
+      <div class="project-main">
+        <section class="project-panel prose">
+          <p class="project-panel__eyebrow">Overview</p>
+          <p>{project.description}</p>
+        </section>
+
+        {project.highlights && project.highlights.length > 0 && (
+          <section class="project-panel prose">
+            <p class="project-panel__eyebrow">What shipped</p>
+            <ul>
+              {project.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {hasBody && (
+          <section class="project-panel prose">
+            <p class="project-panel__eyebrow">Notes</p>
+            <Content />
+          </section>
+        )}
+
+        {relatedWriting.length > 0 && (
+          <section class="project-panel prose">
+            <p class="project-panel__eyebrow">Related writing</p>
+            <ul>
+              {relatedWriting.map((note) => (
+                <li>
+                  <a href={`/writing/${note.id}/`}>{note.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </section>
+  </article>
+
+  <style>
+    .project-page {
+      padding-top: 0.75rem;
+    }
+
+    .project-hero__eyebrow,
+    .project-panel__eyebrow,
+    .project-facts dt {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted-text);
+    }
+
+    .project-hero__title {
+      margin: 0.35rem 0 0;
+      color: var(--color-ink);
+      font-size: clamp(2.2rem, 5vw, 3rem);
+      line-height: 1.05;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    .project-hero__summary {
+      margin: 1rem 0 0;
+      max-width: 42rem;
+      color: var(--color-muted-text);
+      font-size: 1.08rem;
+      line-height: 1.85;
+    }
+
+    .project-grid {
+      display: grid;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .project-sidebar,
+    .project-main {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .project-panel {
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      padding: 1rem 1.1rem;
+    }
+
+    .project-panel__eyebrow {
+      margin: 0 0 0.9rem;
+    }
+
+    .project-facts {
+      display: grid;
+      gap: 0.8rem;
+      margin: 0;
+    }
+
+    .project-facts__row {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .project-facts dd {
+      margin: 0;
+      color: var(--color-ink);
+    }
+
+    .project-list {
+      margin: 0;
+      padding-left: 1rem;
+      color: var(--color-ink);
+    }
+
+    .project-list li + li {
+      margin-top: 0.4rem;
+    }
+
+    :global(.dark) .project-hero__eyebrow,
+    :global(.dark) .project-panel__eyebrow,
+    :global(.dark) .project-facts dt,
+    :global(.dark) .project-hero__summary {
+      color: var(--color-dark-muted-text);
+    }
+
+    :global(.dark) .project-hero__title,
+    :global(.dark) .project-facts dd,
+    :global(.dark) .project-list {
+      color: var(--color-dark-ink);
+    }
+
+    :global(.dark) .project-panel {
+      border-color: var(--color-dark-border);
+      background: var(--color-dark-surface);
+    }
+
+    @media (min-width: 56rem) {
+      .project-grid {
+        grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .project-sidebar {
+        position: sticky;
+        top: 1.5rem;
+      }
+    }
+  </style>
+</BaseLayout>

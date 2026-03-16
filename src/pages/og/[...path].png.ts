@@ -111,6 +111,7 @@ const formatOgDate = (date: Date) =>
 
 export async function getStaticPaths() {
   const notes = await getCollection("notes");
+  const projects = await getCollection("projects");
 
   return [
     ...STATIC_PAGES.map((page) => ({
@@ -139,6 +140,16 @@ export async function getStaticPaths() {
         },
       },
     ]),
+    ...projects.map((entry) => ({
+      params: { path: `projects/${entry.id}` },
+      props: {
+        title: entry.data.title,
+        description: entry.data.summary ?? entry.data.description,
+        type: "Project",
+        slug: entry.id,
+        date: entry.data.updatedDate ?? entry.data.publicationDate,
+      },
+    })),
   ];
 }
 
